@@ -1,0 +1,1685 @@
+# The doc map of develop: the documents a change to the tracked files can invalidate.
+#
+# Row semantics: a changed file matching any path or glob of a row's `match` makes
+# every document of its `docs` due for re-reading against the change.  Rows overlap on
+# purpose (a file may fire several rows); the catch-all `src-inventory` row stays last
+# so that the specific rows explain a change first.
+#
+# Consumers: skill/stages/develop/scripts/doc_impact.py reports the documents a commit
+# range invalidates (landing step 2 of skill/stages/develop/SKILL.md);
+# skill/warmx/scripts/check_skillset.py (check doc-map) refuses a row of the wrong
+# shape and a path or glob that matches no file; the report stage's contract test reads
+# the browser-report row.
+#
+# Not mapped here: manuscripts (a landing revises none; triaging a manuscript against
+# code changes is the papers skill's, skill/papers/SKILL.md), and issue comments, which
+# are no paths (a change's records are reached from its issue).
+#
+# Form: schema_version 1, then `map`, a list of rows {name, match, docs}; a name
+# matches ^[a-z0-9][a-z0-9-]*$ and is unique; `match` holds paths or fnmatch globs (a
+# `*` crosses `/`); `docs` holds paths, never globs.  One comment line before each row
+# names what its `match` covers; no comment stands inside a row.  The file is written
+# in the restricted YAML of skill/warmx/scripts/yaml_subset.py: 2-space indentation,
+# block lists, full-line comments.
+schema_version: 1
+map:
+  # zone-interface seam budget instrument and its history columns (issue #443)
+  - name: seam-budget
+    match:
+      - src/zones/seam_budget.f
+      - src/zones/seam_capture.f
+    docs:
+      - doc/source/theory/bak_flux.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/input.rst
+      - doc/source/user/running.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/validate/scripts/seam_gate/README.md
+      - skill/stages/validate/SKILL.md
+
+  # the cleanse on every engine: conservative form, local dose, linear time form, interface and coarse-fine fluxes, books and records (issues #542, #903, #948; arch-core/time-loop.md)
+  - name: adaptive-cleanse
+    match:
+      - src/neutral/filters/solution_filter.f
+      - src/amr/stepping/filt_zone.f
+      - src/neutral/filters/filt_rate.f
+      - src/neutral/filters/filt_nsw.f
+      - src/neutral/filters/get_f_avg.f
+      - src/amr/stepping/amr_filter.f
+      - src/amr/stepping/amr_cleanse_step.f
+      - src/amr/stepping/amr_wire_filter.f
+      - src/tools/convert_filt.f
+      - src/output/output_setup.f
+      - src/driver/step_sequence.f
+      - src/parallel/halo_exchange.f
+      - src/neutral/filters/filt_cons.f
+      - src/amr/stepping/amr_flt_carry.f
+      - src/neutral/dynamics/neutral_budget.f
+    docs:
+      - doc/source/user/filter.rst
+      - doc/source/theory/grid_scale_filters.rst
+      - doc/source/theory/bak_flux.rst
+      - doc/source/user/input.rst
+      - doc/source/user/running.rst
+      - doc/source/user/report.rst
+      - doc/source/user/zones.rst
+      - doc/source/theory/amr.rst
+      - doc/source/theory/imex_dycore.rst
+      - skill/warmx/reference/arch-core.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - doc/source/user/amr_wave_case.rst
+      - skill/examples/NZ2D/W3_1536/README.md
+      - skill/stages/validate/SKILL.md
+
+  # run-level gate of the zone-interface carry and closure: decider, runner, tests (issue #445)
+  - name: seam-gate
+    match:
+      - skill/stages/validate/scripts/seam_gate/*
+      - skill/stages/validate/tests/test_seam_close.py
+    docs:
+      - skill/stages/validate/scripts/seam_gate/README.md
+      - skill/stages/validate/SKILL.md
+      - skill/stages/validate/amr_battery/README.md
+      - doc/source/user/running.rst
+      - doc/source/theory/bak_flux.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/run/reference/worker-queue.md
+
+  # the reflection, striping and ridge physics gates: runners, analyzers, vehicles, tests, verdict statuses
+  - name: physics-gates
+    match:
+      - skill/stages/validate/scripts/reflect_gate/*
+      - skill/stages/validate/scripts/striping_gate/*
+      - skill/stages/validate/scripts/ridge_gate/*
+      - skill/stages/validate/tests/test_reflect_diff.py
+      - skill/stages/validate/tests/test_striping_diff.py
+      - skill/stages/validate/tests/test_ridge_ref.py
+    docs:
+      - skill/stages/validate/scripts/reflect_gate/README.md
+      - skill/stages/validate/scripts/striping_gate/README.md
+      - skill/stages/validate/scripts/ridge_gate/README.md
+      - skill/stages/validate/SKILL.md
+      - skill/stages/run/reference/worker-queue.md
+
+  # the static function-identity decider (arm provenance, routine and closure readings, --posture, --bss) and its tests
+  - name: fn-identity
+    match:
+      - skill/stages/validate/scripts/fn_identity.py
+      - skill/stages/validate/tests/test_fn_identity.py
+    docs:
+      - skill/stages/validate/SKILL.md
+      - skill/stages/perf/reference/measurement.md
+
+  # IMEX core (arch-core/imex-core.md)
+  - name: imex-core
+    match:
+      - src/*/imex_*.f
+      - src/neutral/imex/implicit_mod.f
+      - src/driver/stage_dt.f
+      - src/neutral/dynamics/diffusion_rhs.f
+      - src/lib/tridiag_batch.f
+      - src/parallel/z_column_exchange.f
+      - src/parallel/y_column_exchange.f
+      - src/zones/zone_tree_lines.f
+      - src/zones/cross_seam_tree.f
+      - src/zones/zone_band_block.f
+      - src/zones/seam_prec_row.f
+      - src/lib/band_ldlt.f
+      - src/amr/implicit/amr_seam.f
+      - src/amr/implicit/amr_krylov.f
+      - src/amr/implicit/amr_tile_stage.f
+      - skill/stages/validate/scripts/imex_stage_model.py
+    docs:
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/amr.rst
+      - README.md
+      - doc/source/user/input.rst
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/warmx/reference/glossary.md
+      - skill/warmx/reference/executables.md
+      - skill/stages/case-setup/reference/intake-axes.md
+      - skill/stages/debug/SKILL.md
+      - skill/stages/debug/reference/symptom-catalog.md
+      - doc/source/developer/exchanges.rst
+      - doc/source/user/zones.rst
+      - skill/warmx/reference/arch-core.md
+
+  # deck contract: parser, labels, deck check, generated parameter references (issue #221)
+  - name: input-contract
+    match:
+      - src/input/check_inputs.f
+      - src/input/input_processing.f
+      - src/input/param_reader.f
+      - src/input/set_labels.f
+      - src/parallel/layout_calib.f
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/case-setup/scripts/gen_deck.py
+      - skill/stages/case-setup/scripts/gen_template.py
+      - skill/stages/case-setup/scripts/gen_catalog.py
+      - skill/stages/case-setup/scripts/validate_deck.py
+      - skill/stages/run/scripts/deck_edit.sh
+    docs:
+      - doc/source/user/input.rst
+      - doc/source/user/configuring.rst
+      - doc/source/user/parameter_reference.rst
+      - doc/source/developer/parameters.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/filter.rst
+      - doc/source/theory/imex_dycore.rst
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/stages/case-setup/warmx_inp.template.annotated
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/case-setup/scripts/build_schema.py
+      - skill/stages/case-setup/scripts/citation_rules.py
+
+  # the two deck authoring paths: hand-edited warmx.inp and the generated deck
+  - name: deck-authoring-workflows
+    match:
+      - skill/examples/*/warmx.inp
+      - skill/examples/*/*/warmx.inp
+      - skill/examples/*/*/*/warmx.inp
+      - skill/examples/*/*/*/*/warmx.inp
+      - skill/stages/case-setup/scripts/gen_deck.py
+      - skill/stages/case-setup/scripts/deck_annotate.py
+      - skill/stages/case-setup/scripts/validate_deck.py
+      - skill/stages/run/scripts/preflight.sh
+    docs:
+      - doc/source/user/configuring.rst
+      - doc/source/user/running.rst
+      - doc/source/user/examples/index.rst
+      - README.md
+
+  # what a deck author reads back: params.out, parser warnings, check classes, dims.out
+  - name: deck-feedback-channels
+    match:
+      - src/input/input_processing.f
+      - src/input/param_reader.f
+      - src/output/write_dims.f
+      - src/parallel/set_pencil_dims.f
+      - src/parallel/layout_calib.f
+    docs:
+      - doc/source/user/configuring.rst
+      - doc/source/user/running.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/ionosphere.rst
+
+  # grid classes and mesh-file formats: generators, grid header, metrics (issue #187)
+  - name: grid-classes
+    match:
+      - src/tools/grid_generation.f
+      - src/tools/grid_keys.f
+      - src/tools/grid_cartesian.f
+      - src/tools/grid_topography.f
+      - src/grid/grid_hdr.f
+      - src/grid/grid_hdr.h
+      - src/grid/grid_mod.f
+      - src/grid/check_grid.f
+      - src/grid/check_grid_p.f
+      - src/grid/read_grid_p.f
+      - src/neutral/background/set_bak_prof.f
+      - src/driver/allocate_arrays.f
+      - src/grid/cell_props.f
+      - src/grid/grid_metrics.f
+      - src/parallel/iono_band_kbeg.f
+      - src/neutral/boundary/z_bc_bak.f
+      - src/neutral/background/set_z_bak.f
+      - skill/stages/grid/scripts/bisect_window.py
+    docs:
+      - doc/source/user/grid.rst
+      - doc/source/user/input.rst
+      - doc/source/user/grid_generation.rst
+      - doc/source/user/assim.rst
+      - doc/source/theory/hydrostat.rst
+      - skill/warmx/reference/mesh-inp-parameters.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/glossary.md
+      - skill/stages/grid/SKILL.md
+      - skill/stages/grid/reference/cartesian.md
+      - skill/stages/grid/reference/terrain.md
+      - skill/stages/grid/scripts/README.md
+      - skill/stages/postprocess/scripts/README.md
+      - skill/stages/run/reference/restart.md
+      - skill/stages/assimilation/SKILL.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - doc/source/theory/ionosphere.rst
+      - skill/examples/NZ3D/README.md
+
+  # the grid stage's tools: grid.inp writer and checker, stretching rule, lattice check, terrain tiles
+  - name: grid-stage-tools
+    match:
+      - skill/stages/grid/scripts/gen_mesh.py
+      - skill/stages/grid/scripts/check_grid_inp.py
+      - skill/stages/grid/scripts/parse_stretching.py
+      - skill/stages/grid/scripts/check_grid_lattice.py
+      - skill/stages/grid/scripts/terrain_data.sh
+      - skill/stages/grid/scripts/fetch_terrain_tiles.sh
+    docs:
+      - skill/stages/grid/SKILL.md
+      - skill/stages/grid/reference/cartesian.md
+      - skill/stages/grid/reference/terrain.md
+      - skill/stages/grid/scripts/README.md
+      - skill/warmx/reference/mesh-inp-parameters.md
+      - skill/warmx/reference/site-vega.md
+      - doc/source/user/grid_generation.rst
+      - doc/source/user/input.rst
+      - doc/source/user/prerequisites.rst
+
+  # the readers and writers of background.neutral and the generator of its test corpus (issue #1109)
+  - name: background-neutral-format
+    match:
+      - src/neutral/background/neutral_file.f
+      - src/neutral/background/nf_bcast.f
+      - src/neutral/background/set_bak_prof.f
+      - src/neutral/background/background_frames.f
+      - src/neutral/background/set_atmos.f
+      - src/neutral/background/atmos_master.f
+      - src/neutral/background/wind_header.f
+      - src/tools/get_wind_header.f
+      - src/neutral/background/read_background_wind.f
+      - src/neutral/background/background_interp.f
+      - src/tools/merge_wind.f
+      - src/tools/stabilize_wind.f
+      - skill/stages/assimilation/scripts/wind_file.py
+      - skill/stages/assimilation/scripts/gen_background_gas.py
+      - skill/stages/assimilation/scripts/idealized_background.py
+      - skill/stages/assimilation/tests/fixtures/neutral/build_corpus.py
+    docs:
+      - skill/stages/assimilation/reference/background-neutral.md
+      - skill/stages/assimilation/tests/fixtures/neutral/README.md
+      - doc/source/user/input.rst
+      - doc/source/user/assim.rst
+
+  # offline wind and background tools: merge, stabilize, probe, pipeline (issue #207)
+  - name: wind-tools
+    match:
+      - src/tools/merge_wind.f
+      - src/tools/stabilize_wind.f
+      - src/tools/probe_wind.f
+      - src/tools/hydrostat_gen.f
+      - src/neutral/background/wind_header.f
+      - src/tools/get_wind_header.f
+      - src/lib/spline_subs.f
+      - src/neutral/background/read_background_wind.f
+      - skill/stages/assimilation/scripts/planner.py
+      - skill/stages/assimilation/scripts/build_background.py
+      - skill/stages/assimilation/scripts/gen_background_iono.py
+      - skill/stages/assimilation/source_registry.yaml
+      - skill/stages/assimilation/scripts/wind_file.py
+      - skill/stages/assimilation/scripts/plot_wind.py
+    docs:
+      - doc/source/user/assim.rst
+      - skill/stages/assimilation/SKILL.md
+      - skill/stages/assimilation/reference/manual-pipeline.md
+      - skill/stages/assimilation/reference/merge-gates.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+
+  # run-health and output-validation verdict tools of check-run (issue #209)
+  - name: health-validation-tools
+    match:
+      - skill/stages/check-run/scripts/run_health.sh
+      - skill/stages/check-run/scripts/check_outputs.py
+      - skill/stages/check-run/scripts/run_state.py
+    docs:
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/validate/SKILL.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+
+  # unified output block model and slice requests (issue #286)
+  - name: output-block-model
+    match:
+      - src/grid/mesh_blocks.f
+      - src/output/slice_request.f
+    docs:
+      - doc/source/user/slices.rst
+      - doc/source/user/paraview.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/amr.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/warmx/reference/glossary.md
+      - skill/stages/report/reference/bundle-format.md
+
+  # checkpoint container: restart contract, header grammar, version, digests, converter
+  - name: checkpoint-container
+    match:
+      - src/checkpoint/checkpoint_io.f
+      - src/checkpoint/checkpoint_driver.f
+      - src/ionosphere/plasma/iono_checkpoint.f
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/checkpoint/hdr_override.f
+      - src/checkpoint/write_header.f
+      - src/checkpoint/run_header_io.f
+      - src/checkpoint/hdr_stamp.f
+      - src/checkpoint/restart_resume.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/parallel/layout_calib.f
+      - src/parallel/layout_calib_meter.f
+    docs:
+      - doc/source/user/input.rst
+      - doc/source/user/running.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/amr.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/warmx/reference/executables.md
+      - skill/stages/run/reference/run-manifest.md
+      - skill/warmx/reference/glossary.md
+      - skill/stages/run/reference/restart.md
+      - skill/stages/validate/SKILL.md
+      - doc/source/theory/amr.rst
+      - skill/stages/postprocess/scripts/ckpt_container.py
+      - doc/source/user/filter.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/paraview.rst
+      - doc/source/theory/ionosphere.rst
+      - skill/stages/report/reference/bundle-format.md
+
+  # VTK product renderer and its ledgers on every mesh class
+  - name: output-products
+    match:
+      - src/output/block_vtk.f
+      - src/amr/hierarchy/amr_vtk.f
+      - src/output/slice_output.f
+      - src/output/region_output.f
+      - src/output/vtk_xml.f
+      - src/output/output_registry.f
+      - src/output/plane_fields.f
+    docs:
+      - doc/source/user/slices.rst
+      - doc/source/user/paraview.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/input.rst
+      - doc/source/theory/amr.rst
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/glossary.md
+      - skill/stages/case-setup/field_registry.json
+      - skill/stages/postprocess/SKILL.md
+      - skill/stages/postprocess/scripts/field_registry.py
+      - skill/stages/postprocess/scripts/plot_style.py
+      - skill/stages/postprocess/scripts/vtk_io.py
+      - skill/stages/postprocess/scripts/slice_io.py
+      - skill/stages/postprocess/scripts/block_mosaic.py
+      - skill/stages/check-run/scripts/check_outputs.py
+      - skill/stages/check-run/scripts/run_health.sh
+      - skill/stages/run/scripts/manifest.py
+      - skill/stages/report/reference/bundle-format.md
+
+  # history.out column registry and the one ASCII-history open path
+  - name: output-histories
+    match:
+      - src/output/history_io.f
+      - src/output/output_setup.f
+      - src/output/write_dims.f
+      - src/neutral/dynamics/neutral_tmean.f
+      - src/neutral/dynamics/neutral_budget.f
+      - src/zones/seam_budget.f
+      - src/ionosphere/patches/iono_budget.f
+      - src/ionosphere/patches/iono_cf_handoff.f
+      - src/ionosphere/patches/iono_leaf_host.f
+    docs:
+      - doc/source/user/running.rst
+      - doc/source/user/input.rst
+      - doc/source/user/zones.rst
+      - doc/source/theory/ionosphere.rst
+      - doc/source/theory/bak_flux.rst
+      - README.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/run/reference/run-manifest.md
+      - skill/examples/Packet2/README.md
+      - skill/stages/postprocess/scripts/hist_table.py
+      - skill/stages/postprocess/scripts/README.md
+      - skill/stages/check-run/scripts/check_outputs.py
+      - skill/stages/validate/SKILL.md
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/check-run/scripts/run_health.sh
+      - skill/stages/debug/scripts/triage.sh
+      - skill/stages/run/scripts/manifest.py
+      - skill/stages/run/scripts/gen_batch.sh
+      - skill/stages/report/reference/bundle-format.md
+
+  # offline reader vel2slice
+  - name: offline-slice-converter
+    match:
+      - src/tools/vel2slice.f
+    docs:
+      - skill/warmx/reference/executables.md
+      - skill/stages/postprocess/SKILL.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - doc/source/user/paraview.rst
+      - doc/source/user/amr.rst
+
+  # zone decomposition: pencil partition, ranges, band layout weight, halos (issue #332)
+  - name: zonal-refinement
+    match:
+      - src/parallel/set_pencil_dims.f
+      - src/parallel/layout_calib.f
+      - src/parallel/set_proc_ranges.f
+      - src/parallel/set_range.f
+      - src/parallel/iono_band_kbeg.f
+      - src/parallel/halo_exchange.f
+      - src/grid/grid_metrics.f
+      - src/parallel/setup_mpi.f
+    docs:
+      - doc/source/user/zones.rst
+      - doc/source/user/input.rst
+      - doc/source/developer/exchanges.rst
+      - doc/source/theory/bak_flux.rst
+      - src/FILES.md
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/grid/scripts/check_decomp.py
+      - doc/source/theory/ionosphere.rst
+      - skill/examples/NZ2D/W3_20250625/OneWay/case-spec.json
+      - skill/examples/NZ2D/W3_20250625/TwoWay/case-spec.json
+      - skill/examples/NZ2D/W3_20250625/OneWay/README.md
+      - skill/examples/NZ2D/W3_20250625/TwoWay/README.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/stages/grid/SKILL.md
+      - skill/stages/grid/scripts/README.md
+      - skill/stages/run/scripts/recommend_ranks.py
+      - skill/stages/run/scripts/launch_check.py
+      - skill/warmx/reference/executables.md
+      - doc/source/user/ionosphere.rst
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/stages/case-setup/SKILL.md
+
+  # zone-interface closure: shared seam leaf, MPI owner, hyperbolic face (issue #443)
+  - name: interface-closure
+    match:
+      - src/zones/zone_seam.f
+      - src/zones/seam_closure.f
+      - src/zones/zone_hflux.f
+    docs:
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/viscous.rst
+      - doc/source/theory/bak_flux.rst
+      - doc/source/theory/amr.rst
+      - doc/source/user/running.rst
+      - doc/source/user/zones.rst
+      - doc/source/developer/exchanges.rst
+      - skill/warmx/reference/arch-core.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/warmx/reference/executables.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/verify_battery/verify.tsv
+      - skill/stages/validate/scripts/seam_gate/README.md
+      - skill/stages/validate/amr_battery/README.md
+      - src/FILES.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/examples/ZoneMS/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_1/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_2/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_3/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_1/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_2/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_3/README.md
+
+  # verify programs: rungs, vehicles, verdict lines and the scripts that parse them
+  - name: verifier-programs
+    match:
+      - src/*_verify.f
+    docs:
+      - skill/warmx/reference/executables.md
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/viscous.rst
+      - skill/examples/ZoneMS/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_1/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_2/README.md
+      - skill/examples/ZoneMS/ZoneMS2D_3/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_1/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_2/README.md
+      - skill/examples/ZoneMS/ZoneMS3D_3/README.md
+      - skill/examples/ShearWave3D/README.md
+      - skill/stages/validate/verify_battery/verify.tsv
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/scripts/interface_order.py
+      - skill/stages/validate/tests/test_interface_order.py
+
+  # committed verify battery and its manifest (issue #431)
+  - name: verify-battery
+    match:
+      - skill/stages/validate/verify_battery/*
+    docs:
+      - skill/stages/validate/SKILL.md
+      - skill/warmx/reference/executables.md
+
+  # formulation core: fluxes, background, step rules, eddy closures, forcing, sponges
+  - name: formulation-core
+    match:
+      - src/neutral/dynamics/rhs_fluxes.f
+      - src/neutral/background/get_background.f
+      - src/neutral/background/set_atmos.f
+      - src/driver/init.f
+      - src/driver/cfl_limits.f
+      - src/driver/step_cfl_rate.f
+      - src/neutral/turbulence/update_vis.f
+      - src/neutral/turbulence/smagorinsky_model.f
+      - src/neutral/turbulence/sgs_kinematics.f
+      - src/neutral/turbulence/tke_closure.f
+      - src/neutral/turbulence/tke_state.f
+      - src/neutral/turbulence/background_diffusivity.f
+      - src/neutral/turbulence/overturning_mixing.f
+      - src/neutral/turbulence/vis_cap.f
+      - src/neutral/background/background_adjust.f
+      - src/neutral/background/background_frames.f
+      - src/neutral/background/background_interp.f
+      - src/neutral/background/background_mod.f
+      - src/neutral/background/ramp_background.f
+      - src/neutral/background/ramp.f
+      - src/neutral/background/restore_hydrostat.f
+      - src/neutral/boundary/wall_ladder.f
+      - src/neutral/dynamics/initial_field.f
+      - src/neutral/dynamics/interior_forcing.f
+      - src/neutral/dynamics/gw.f
+      - src/neutral/dynamics/set_gw_params.f
+    docs:
+      - doc/source/theory/equations.rst
+      - doc/source/theory/bak_flux.rst
+      - doc/source/theory/hydrostat.rst
+      - doc/source/theory/viscous.rst
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/grid_scale_filters.rst
+      - doc/source/theory/assimilation.rst
+      - doc/source/user/input.rst
+      - doc/source/user/assim.rst
+      - skill/warmx/reference/arch-core.md
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/assimilation/SKILL.md
+      - skill/stages/assimilation/reference/manual-pipeline.md
+      - skill/examples/NZ2D/README.md
+      - skill/examples/NZ2D/W3_20250625/README.md
+      - skill/examples/IonoAMR/README.md
+      - skill/examples/NZ2D/W3_1536/README.md
+      - skill/examples/NZ3D/README.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/stages/grid/SKILL.md
+      - skill/stages/grid/reference/convergence.md
+      - skill/stages/case-setup/SKILL.md
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+
+  # stated atmosphere and gravity-wave packet kernel with their certificate (issue #493)
+  - name: stated-atmosphere
+    match:
+      - src/neutral/background/atmos_master.f
+      - src/neutral/dynamics/neutral_ic_formers.f
+      - src/verify/atmos_verify.f
+      - src/neutral/dynamics/gw.f
+      - src/neutral/dynamics/set_gw_params.f
+      - src/neutral/background/set_bak_prof.f
+      - src/neutral/background/background_frames.f
+    docs:
+      - doc/source/theory/hydrostat.rst
+      - doc/source/user/examples/packet2.rst
+      - doc/source/user/input.rst
+      - skill/examples/Packet2/README.md
+      - skill/examples/IonoTID/README.md
+      - skill/examples/ShearWave3D/README.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/warmx/reference/executables.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/amr_battery/README.md
+
+  # native start of refined leaves (issue #481; arch-forest/patch-amr.md, regrid-and-history.md)
+  - name: neutral-native-start
+    match:
+      - src/neutral/dynamics/neutral_ic_formers.f
+      - src/neutral/dynamics/initial_field.f
+      - src/amr/hierarchy/amr_regen.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/amr/hierarchy/amr_init_hier.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/verify/amrsolve_verify.f
+      - src/verify/ionforest_verify.f
+      - skill/stages/validate/amr_battery/manifest_reader.py
+      - skill/stages/validate/tests/test_battery_neutral_start.py
+      - skill/stages/validate/assets/IonoTID_nx32.grid.inp
+    docs:
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - doc/source/theory/ionosphere.rst
+      - doc/source/theory/hydrostat.rst
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/arch-core.md
+      - skill/examples/IonoTID/README.md
+      - skill/examples/IonoTwoSeam3D/README.md
+      - skill/examples/NZ3D/README.md
+      - skill/examples/IonoForest/README.md
+      - skill/stages/validate/amr_battery/README.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/warmx/reference/executables.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/perf/reference/measured-baselines.md
+
+  # background column as one function of height (issue #504; arch-core/state-and-formulation.md)
+  - name: background-column
+    match:
+      - src/neutral/background/atmos_master.f
+      - src/neutral/background/set_bak_prof.f
+      - src/neutral/background/get_background.f
+      - src/neutral/background/background_frames.f
+      - src/neutral/background/background_mod.f
+      - src/neutral/background/background_adjust.f
+      - src/amr/hierarchy/amr_regen.f
+      - src/checkpoint/checkpoint_driver.f
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/verify/atmos_verify.f
+      - src/verify/amrsolve_verify.f
+      - src/verify/acoustic_verify.f
+    docs:
+      - doc/source/theory/hydrostat.rst
+      - doc/source/theory/amr.rst
+      - doc/source/theory/equations.rst
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/input.rst
+      - skill/warmx/reference/arch-core.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/warmx/reference/executables.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/amr_battery/README.md
+      - skill/examples/README.md
+      - skill/examples/IonoQuiet/README.md
+      - skill/examples/IonoForest/README.md
+      - skill/examples/IonoOpenY/README.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/examples/IonoTwoSeam3D/README.md
+      - skill/examples/IonoThreeSeam3D/README.md
+      - skill/examples/IonoTID/README.md
+      - skill/examples/ZoneMS/README.md
+      - skill/examples/Packet2/README.md
+
+  # replicated background ladder and its bitwise certificate (issue #446)
+  - name: background-ladder
+    match:
+      - src/neutral/background/get_background.f
+      - src/neutral/background/set_bak_prof.f
+      - src/lib/linear_spline_slopes.f
+      - src/neutral/background/bak_ladder_check.f
+      - src/neutral/background/background_frames.f
+      - src/neutral/background/background_adjust.f
+    docs:
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/running.rst
+      - skill/stages/validate/amr_battery/README.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+
+  # boundary conditions: solution BCs, characteristic faces, flux path
+  - name: boundary-conditions
+    match:
+      - src/neutral/boundary/solution_bc.f
+      - src/neutral/boundary/characteristic_bc.f
+      - src/neutral/dynamics/rhs_fluxes.f
+    docs:
+      - doc/source/theory/char_bc.rst
+      - doc/source/user/input.rst
+
+  # face-flux boundary conditions
+  - name: face-flux-bc
+    match:
+      - src/neutral/boundary/face_flux_bc.f
+    docs:
+      - src/FILES.md
+
+  # surface forcing: frames, bottom forcing, certificate and surface tools
+  - name: surface-forcing
+    match:
+      - src/neutral/boundary/sfc_mod.f
+      - src/neutral/boundary/sfc_frames.f
+      - src/neutral/boundary/sfc_bottom_forcing.f
+      - src/verify/sfc_verify.f
+      - skill/stages/assimilation/scripts/warmx_surface.py
+      - skill/stages/assimilation/scripts/gen_boundary_surface.py
+      - skill/stages/assimilation/scripts/eta2warmx.py
+    docs:
+      - doc/source/user/input.rst
+      - doc/source/theory/surface_forcing.rst
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/examples/QuakePulse2D/README.md
+      - skill/examples/LambLine2D/README.md
+      - skill/stages/assimilation/SKILL.md
+
+  # agent framework: stage gate, run manifest, case spec, lints, stage scripts
+  - name: agent-framework
+    match:
+      - skill/warmx/reference/stage-gate.md
+      - skill/stages/run/reference/run-manifest.md
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/warmx/scripts/*.py
+      - skill/stages/run/scripts/*.sh
+      - skill/stages/run/reference/launch-hpc.md
+      - skill/stages/check-run/scripts/*.sh
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/develop/SKILL.md
+      - skill/stages/develop/scripts/*.sh
+      - skill/github/SKILL.md
+      - skill/github/reference/*.md
+      - .claude/settings.json
+      - AGENTS.md
+    docs:
+      - skill/warmx/SKILL.md
+
+  # the documentation-impact report of a landing and the step that runs it
+  - name: doc-impact
+    match:
+      - skill/stages/develop/scripts/doc_impact.py
+    docs:
+      - skill/stages/develop/SKILL.md
+
+  # the quick tests of the tool tier: the bound, the file walls measured alone, the slow
+  # lists and the modes
+  - name: quick-tests
+    match:
+      - skill/stages/develop/scripts/quick_tests.py
+    docs:
+      - skill/stages/develop/SKILL.md
+      - AGENTS.md
+      - skill/warmx/reference/site-vega.md
+      - doc/source/developer/git.rst
+
+  # the scripts, tables and texts of the papers skill, whose texts restate one another
+  # (manuscripts themselves are not mapped here)
+  - name: papers-skill
+    match:
+      - skill/papers/scripts/*
+      - skill/papers/*.yaml
+      - skill/papers/SKILL.md
+      - skill/papers/reference/*.md
+    docs:
+      - skill/papers/SKILL.md
+      - skill/papers/scripts/README.md
+      - skill/papers/reference/project.md
+      - skill/papers/reference/model-paper.md
+      - skill/papers/reference/system-paper.md
+      - skill/papers/reference/study.md
+      - skill/papers/reference/revision.md
+      - skill/papers/reference/sync.md
+
+  # the generator of a manuscript's numbers and tables from diagnostic records, and the
+  # texts of the rules that read its numbers.json (study Q8, the class C2 refresh)
+  - name: numbers-for-manuscripts
+    match:
+      - skill/stages/postprocess/scripts/tex_out.py
+    docs:
+      - doc/source/user/postprocess.rst
+      - skill/stages/postprocess/scripts/README.md
+      - skill/stages/postprocess/reference/diagnostics.md
+      - skill/papers/reference/project.md
+      - skill/papers/reference/study.md
+      - skill/papers/reference/revision.md
+
+  # the figure lock that binds a manuscript's figure to the record it was drawn with, and
+  # the reader of the record a figure file carries
+  - name: figure-lock
+    match:
+      - skill/stages/report/scripts/figure_lock.py
+      - skill/stages/report/scripts/report_figure_record.py
+    docs:
+      - skill/stages/report/reference/figure-export.md
+      - doc/source/user/report.rst
+      - skill/stages/report/SKILL.md
+      - skill/papers/reference/project.md
+
+  # the restricted YAML reader of the doc map, the manuscript files and the numbers spec
+  - name: shared-yaml-subset
+    match:
+      - skill/warmx/scripts/yaml_subset.py
+    docs:
+      - skill/papers/reference/project.md
+      - skill/stages/develop/doc-map.yaml
+
+  # the one writer and reader of the files kept by the digest of their content (a
+  # record store's members, the run files warmx_diag.py keeps)
+  - name: record-store
+    match:
+      - skill/warmx/scripts/record_store.py
+    docs:
+      - skill/papers/reference/project.md
+      - skill/papers/reference/sync.md
+      - skill/stages/postprocess/reference/diagnostics.md
+      - skill/stages/report/reference/figure-export.md
+
+  # the site bindings the tools read (papers root, TeX, interpreter, hosts), and the texts
+  # that state how a tool reads one
+  - name: site-bindings
+    match:
+      - skill/warmx/reference/site-*.env
+      - skill/warmx/scripts/site_env.sh
+    docs:
+      - skill/warmx/reference/site-vega.md
+      - skill/papers/reference/project.md
+      - skill/papers/reference/sync.md
+      - skill/papers/scripts/README.md
+
+  # profiler and its bracket sites on every engine (issue #334; arch-forest/solve-kernels.md)
+  - name: profiling
+    match:
+      - src/parallel/prof_timing.f
+      - src/parallel/layout_calib_meter.f
+      - src/parallel/layout_calib.f
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/amr/stepping/amr_subcycle.f
+      - src/ionosphere/patches/amr_iono.f
+      - src/amr/implicit/amr_krylov.f
+      - src/amr/implicit/amr_tile_stage.f
+      - src/amr/hierarchy/amr_transport.f
+      - src/amr/stepping/amr_carry.f
+      - src/amr/implicit/amr_tree_lines.f
+      - src/amr/implicit/amr_rkc.f
+      - src/amr/stepping/amr_budget.f
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/amr/hierarchy/amr_vtk.f
+      - src/amr/hierarchy/amr_bridge.f
+      - src/amr/stepping/amr_filter.f
+      - src/parallel/mem_hwm.f
+      - src/amr/hierarchy/amr_fam_ghost.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/ionosphere/patches/iono_leaf_host.f
+      - src/ionosphere/plasma/iono_seq_hooks.f
+      - src/ionosphere/patches/iono_win_drive.f
+      - src/ionosphere/patches/iono_budget.f
+      - src/ionosphere/patches/iono_cf_handoff.f
+      - src/ionosphere/patches/iono_forest_conduction.f
+      - src/ionosphere/plasma/iono_couple.f
+      - src/ionosphere/patches/amr_ion_plan.f
+      - src/parallel/yz_plane_exchange.f
+      - src/zones/composite_column_exchange.f
+      - src/ionosphere/potential/ipot_plane_tree.f
+      - src/ionosphere/potential/ipot_zline_tree.f
+      - src/ionosphere/potential/ion_potential.f
+      - src/zones/zone_tree_lines.f
+      - src/zones/zone_hflux.f
+      - src/zones/zone_band_block.f
+      - src/ionosphere/potential/ipot_multilevel.f
+    docs:
+      - doc/source/user/running.rst
+      - doc/source/user/input.rst
+      - doc/source/user/amr.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - src/FILES.md
+      - skill/stages/perf/reference/measurement.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/perf/reference/bottleneck-catalog.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/stages/perf/SKILL.md
+      - skill/stages/debug/SKILL.md
+      - skill/stages/debug/reference/symptom-catalog.md
+      - skill/stages/check-run/SKILL.md
+
+  # build posture: Makefile, configure, flags, snapshots; symlinks listed in both spellings
+  - name: build-posture
+    match:
+      - src/Makefile
+      - src/configure
+      - config/configure
+      - config/gen_build_flags.sh
+      - config/snapshot_milestone.sh
+    docs:
+      - doc/source/user/build.rst
+      - skill/stages/build/SKILL.md
+      - skill/warmx/reference/site-vega.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/validate/SKILL.md
+      - skill/stages/perf/reference/measurement.md
+      - skill/stages/build/scripts/detect_env.sh
+      - skill/warmx/reference/file-flow-and-invariants.md
+
+  # ion domain-top closures beyond the ionosphere row (issue #479; arch-ionosphere/domain-top.md)
+  - name: iono-domain-top
+    match:
+      - src/ionosphere/plasma/iono_top_conduct.f
+      - src/ionosphere/plasma/iono_top_transport.f
+    docs:
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/ionosphere.rst
+      - skill/warmx/reference/arch-ionosphere.md
+      - skill/stages/validate/verify_battery/verify.tsv
+      - skill/stages/perf/reference/measured-baselines.md
+
+  # cold start of the ion state (issue #487)
+  - name: iono-cold-start
+    match:
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+    docs:
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - skill/examples/IonoForest/README.md
+      - skill/examples/NZ2D/README.md
+
+  # the gate comparator of the battery runners
+  - name: gate-comparator
+    match:
+      - skill/stages/validate/scripts/gate_common.sh
+    docs:
+      - skill/stages/validate/SKILL.md
+      - skill/stages/perf/reference/measurement.md
+
+  # the neutral planar-mean closures: tau_open, its running mean and rebase, mean_close
+  - name: planar-mean-closures
+    match:
+      - src/neutral/dynamics/planar_mean_relax.f
+      - src/neutral/dynamics/tau_open_rebase.f
+    docs:
+      - doc/source/theory/ionosphere.rst
+      - doc/source/theory/wave_diagnostics.rst
+      - doc/source/theory/amr.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/input.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/running.rst
+      - skill/warmx/reference/arch-core/planar-mean-closures.md
+      - skill/warmx/reference/arch-ionosphere/companion-reference.md
+      - skill/warmx/reference/arch-forest/backgrounds-and-forcings.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/postprocess/reference/diagnostics.md
+
+  # the neutral species supplier: what a plasma engine reads of the neutral gas (issue #1052; arch-core/neutral-supply.md)
+  - name: neutral-supply
+    match:
+      - src/neutral/background/neutral_supply.f
+    docs:
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/ionosphere.rst
+      - skill/warmx/reference/arch-core/neutral-supply.md
+      - skill/warmx/reference/arch-ionosphere/lattice-resident-plasma.md
+      - skill/warmx/reference/arch-ionosphere/companion-reference.md
+      - skill/warmx/reference/arch-forest/ion-coupling.md
+
+  # ionosphere: ion step, potential solve, lattice, coupling, certificates (arch-ionosphere/*.md)
+  - name: ionosphere
+    match:
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+      - src/ionosphere/potential/ion_potential.f
+      - src/ionosphere/patches/iono_win_drive.f
+      - src/ionosphere/plasma/iono_top_conduct.f
+      - src/ionosphere/plasma/iono_top_transport.f
+      - src/ionosphere/potential/iono_drift_formers.f
+      - src/verify/iono_stepping_rungs.f
+      - src/ionosphere/plasma/ion_lattice.f
+      - src/ionosphere/plasma/iono_couple.f
+      - src/ionosphere/patches/amr_ion_plan.f
+      - src/ionosphere/patches/iono_xb_forest.f
+      - src/verify/iono_lm_family.f
+      - src/ionosphere/potential/iono_ref_potential.f
+      - src/ionosphere/plasma/iono_thermal_block.f
+      - src/verify/iono_th_family.f
+      - src/verify/iono_tm_family.f
+      - src/ionosphere/potential/ipot_multilevel.f
+      - src/lib/band_ldlt.f
+      - src/ionosphere/potential/ipot_plane_tree.f
+      - src/ionosphere/potential/ipot_zline_tree.f
+      - src/zones/cross_seam_tree.f
+      - src/zones/composite_column_exchange.f
+      - src/lib/ipot_band_kernels.f
+      - src/parallel/y_column_exchange.f
+      - src/parallel/z_column_exchange.f
+      - src/parallel/yz_plane_exchange.f
+      - src/verify/z_column_verify.f
+      - src/ionosphere/plasma/iono_cond_yz.f
+      - src/ionosphere/plasma/iono_cond_yzt.f
+      - src/ionosphere/plasma/iono_zcond.f
+      - src/ionosphere/plasma/iono_band_xchg.f
+      - src/ionosphere/plasma/iono_zone_coupling.f
+      - src/verify/iono_verify.f
+      - src/verify/ipot_verify.f
+      - skill/stages/assimilation/scripts/gen_background_iono.py
+      - skill/stages/validate/scripts/iono_golden/*
+      - skill/examples/IonoQuiet/*
+      - skill/examples/IonoOpenY/*
+      - skill/examples/IonoZoned3D/*
+      - skill/examples/NZ2D/*
+      - skill/examples/IonoTwoSeam3D/*
+      - skill/examples/IonoThreeSeam3D/*
+      - skill/examples/NZ3D/*
+    docs:
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/input.rst
+      - doc/source/user/running.rst
+      - doc/source/theory/wave_diagnostics.rst
+      - skill/stages/postprocess/reference/diagnostics.md
+      - doc/source/user/postprocess.rst
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/debug/reference/symptom-catalog.md
+      - skill/examples/NZ2D/README.md
+      - skill/examples/IonoForest/README.md
+      - skill/examples/IonoTID/README.md
+      - skill/examples/IonoAMR/README.md
+      - skill/examples/IonoQuiet/README.md
+      - skill/examples/IonoOpenY/README.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/examples/IonoTwoSeam3D/README.md
+      - skill/examples/IonoThreeSeam3D/README.md
+      - skill/examples/NZ3D/README.md
+      - skill/stages/validate/amr_battery/battery.tsv
+      - skill/stages/validate/amr_battery/README.md
+      - doc/source/user/examples/index.rst
+      - skill/examples/NZ2D/W3_20250625/README.md
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - doc/source/developer/exchanges.rst
+      - skill/warmx/reference/arch-ionosphere.md
+      - skill/warmx/reference/arch-forest.md
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/stages/perf/reference/measured-baselines.md
+
+  # posture registry and copies (record regions: arch-ionosphere/overview.md, arch-forest/patch-amr.md)
+  - name: postures
+    match:
+      - skill/stages/case-setup/case_model.yaml
+      - skill/stages/case-setup/case_model.json
+    docs:
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/input.rst
+      - doc/source/user/amr.rst
+      - doc/source/developer/parameters.rst
+      - skill/warmx/reference/arch-ionosphere.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/perf/reference/measurement.md
+      - skill/stages/case-setup/SKILL.md
+      - doc/source/theory/amr.rst
+      - skill/examples/NZ2D/W3_20250625/TwoWay/case-spec.json
+      - skill/examples/NZ2D/W3_20250625/OneWay/case-spec.json
+      - skill/examples/IonoAMR/README.md
+      - skill/examples/IonoQuiet/README.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/stages/case-setup/scripts/build_schema.py
+      - skill/stages/case-setup/scripts/validate_deck.py
+      - src/input/check_inputs.f
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+      - skill/stages/case-setup/tests/test_posture_registry.py
+      - skill/stages/case-setup/tests/test_case_model_postures.py
+
+  # reverse of postures: a certifying record's change points back at the registry
+  - name: posture-certifying-records
+    match:
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/amr.rst
+      - skill/stages/perf/reference/measurement.md
+      - skill/stages/perf/reference/measured-baselines.md
+    docs:
+      - skill/stages/case-setup/case_model.yaml
+      - skill/stages/case-setup/case_model.json
+      - skill/stages/case-setup/tests/test_posture_registry.py
+      - skill/stages/case-setup/tests/test_case_model_postures.py
+
+  # patch AMR: forest engine, solves, ion plasma, certificates (record: arch-forest/*.md)
+  - name: amr
+    match:
+      - src/amr/hierarchy/amr_sfc.f
+      - src/amr/hierarchy/amr_forest.f
+      - src/amr/hierarchy/amr_partition.f
+      - src/amr/hierarchy/amr_state.f
+      - src/amr/hierarchy/amr_adapt.f
+      - src/amr/hierarchy/amr_indicator.f
+      - src/amr/hierarchy/amr_transfer.f
+      - src/amr/hierarchy/amr_ghost.f
+      - src/amr/stepping/amr_filter.f
+      - src/amr/hierarchy/amr_regen.f
+      - src/amr/hierarchy/regen_top_zbc.f
+      - src/amr/hierarchy/amr_transport.f
+      - src/amr/hierarchy/amr_depth.f
+      - src/amr/stepping/amr_carry.f
+      - src/amr/stepping/amr_scrub.f
+      - src/neutral/boundary/wall_ladder.f
+      - src/amr/hierarchy/amr_yhalo.f
+      - src/amr/hierarchy/amr_ystat.f
+      - src/ionosphere/patches/forest_itop_tags.f
+      - src/ionosphere/patches/forest_itop_census.f
+      - src/ionosphere/patches/forest_cotag_tags.f
+      - src/amr/hierarchy/amr_driver.f
+      - skill/stages/validate/tests/test_static_map.py
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/amr/hierarchy/amr_vtk.f
+      - src/ionosphere/patches/amr_iono.f
+      - src/amr/implicit/amr_rkc.f
+      - src/zones/amr_reflux.f
+      - src/neutral/imex/amr_dflux.f
+      - src/amr/stepping/amr_budget.f
+      - src/amr/stepping/amr_subcycle.f
+      - src/amr/hierarchy/amr_family.f
+      - src/amr/hierarchy/amr_fam_ghost.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/ionosphere/patches/iono_leaf_host.f
+      - src/ionosphere/patches/iono_win_drive.f
+      - src/ionosphere/plasma/iono_seq_hooks.f
+      - src/ionosphere/plasma/iono_sequence.f
+      - src/ionosphere/patches/iono_budget.f
+      - src/ionosphere/patches/iono_cf_handoff.f
+      - src/ionosphere/patches/iono_regrid_xfer.f
+      - src/ionosphere/patches/iono_forest_conduction.f
+      - src/ionosphere/patches/iono_leaf_yhalo.f
+      - src/ionosphere/patches/iono_vote.f
+      - src/amr/implicit/amr_krylov.f
+      - src/amr/implicit/amr_tile_stage.f
+      - src/amr/implicit/amr_seam.f
+      - src/amr/implicit/amr_tree_lines.f
+      - src/lib/band_ldlt.f
+      - src/verify/tst_amr_keyL.f
+      - src/verify/tst_amr_forest.f
+      - src/verify/tst_amr_lines.f
+      - src/verify/amrsolve_verify.f
+      - src/verify/ionforest_verify.f
+      - src/amr/hierarchy/amr_bridge.f
+      - src/amr/hierarchy/amr_stop.f
+      - src/checkpoint/restart_resume.f
+      - src/parallel/set_range.f
+      - src/tools/estimate_mem.f
+      - src/ionosphere/patches/iono_regrid_xfer.f
+      - skill/stages/validate/amr_battery/*
+      - skill/stages/postprocess/scripts/plot_blocks.py
+      - skill/stages/postprocess/scripts/block_overlay.py
+      - skill/examples/IonoAMR/*
+      - skill/examples/IonoForest/*
+    docs:
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/ionosphere.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/running.rst
+      - doc/source/developer/exchanges.rst
+      - skill/examples/IonoAMR/README.md
+      - skill/examples/IonoForest/README.md
+      - doc/source/user/examples/index.rst
+      - skill/warmx/reference/warmx-inp-parameters.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/warmx/reference/executables.md
+      - doc/source/user/input.rst
+      - doc/source/user/zones.rst
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/arch-ionosphere.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/examples/IonoTwoSeam3D/README.md
+      - skill/examples/IonoThreeSeam3D/README.md
+
+  # forest envelope in the deck check (issue #640; record: arch-forest/refusals.md)
+  - name: forest-envelope
+    match:
+      - src/input/check_inputs.f
+      - src/amr/hierarchy/amr_depth.f
+    docs:
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/arch-ionosphere.md
+      - doc/source/user/amr.rst
+      - doc/source/theory/amr.rst
+      - doc/source/user/ionosphere.rst
+      - doc/source/user/zones.rst
+      - skill/examples/IonoForest/README.md
+      - skill/examples/IonoZoned3D/README.md
+      - skill/examples/IonoTwoSeam3D/README.md
+      - skill/stages/case-setup/case_model.yaml
+      - skill/stages/run/scripts/launch_check.py
+      - skill/stages/validate/amr_battery/README.md
+
+  # forest refusal retirement table (issue #643; record: arch-forest/refusals.md)
+  - name: forest-refusal-table
+    match:
+      - src/input/check_inputs.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/amr/hierarchy/amr_regen.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/neutral/boundary/wall_ladder.f
+      - src/amr/hierarchy/amr_transport.f
+      - src/amr/hierarchy/amr_vtk.f
+    docs:
+      - skill/warmx/reference/arch-forest.md
+      - doc/source/user/amr.rst
+
+  # pre-run memory estimator and the sizing model it shares with the solver (issue #153)
+  - name: memory-estimator
+    match:
+      - src/tools/estimate_mem.f
+      - src/parallel/mem_hwm.f
+      - src/driver/allocate_arrays.f
+      - src/parallel/iono_band_kbeg.f
+    docs:
+      - skill/warmx/reference/executables.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - doc/source/user/running.rst
+      - skill/stages/perf/reference/measurement.md
+
+  # time-loop horizon contract of the solver, the forest driver and the chain (issue #214)
+  - name: run-chain-horizon
+    match:
+      - src/driver/warmx.f
+      - src/driver/step_sequence.f
+      - src/amr/hierarchy/amr_driver.f
+      - skill/stages/run/scripts/chain_step.sh
+    docs:
+      - skill/stages/run/reference/run-manifest.md
+      - skill/stages/run/reference/launch-hpc.md
+
+  # the full-field 2-delta-z scrub: local dose, linear time form, conservative form, zero-flux wall treatment at every physical face, books and K0, interface and coarse-fine fluxes, forest level-wise counts, run census, the deck check's three-plane zone rule (issues #571, #903, #970; arch-core/time-loop.md, arch-forest/subcycling.md)
+  - name: scrub-dose
+    match:
+      - src/driver/step_sequence.f
+      - src/neutral/filters/scrub_cons.f
+      - src/neutral/filters/filt_s2.f
+      - src/neutral/filters/filt_nsw.f
+      - src/neutral/dynamics/solution.f
+      - src/amr/stepping/amr_scrub.f
+      - src/amr/stepping/amr_scrub_s2.f
+      - src/amr/stepping/amr_flt_carry.f
+      - src/amr/stepping/amr_subcycle.f
+      - src/amr/stepping/amr_wire_filter.f
+      - src/parallel/halo_exchange.f
+      - src/neutral/dynamics/neutral_budget.f
+      - src/amr/stepping/amr_budget.f
+    docs:
+      - doc/source/user/filter.rst
+      - doc/source/theory/grid_scale_filters.rst
+      - doc/source/theory/viscous.rst
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/amr.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/running.rst
+      - doc/source/user/zones.rst
+      - doc/source/developer/exchanges.rst
+      - skill/stages/report/reference/bundle-format.md
+      - skill/warmx/reference/arch-core.md
+      - skill/warmx/reference/arch-forest.md
+      - skill/stages/validate/amr_battery/README.md
+
+  # checkpoint extension grammar: writers, reader pair, offline tooling (issue #215)
+  - name: checkpoint-extension
+    match:
+      - src/lib/fileop_subs.f
+      - src/checkpoint/checkpoint_driver.f
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/driver/init.f
+      - src/input/param_reader.f
+      - src/tools/vel2slice.f
+      - skill/stages/run/scripts/chain_step.sh
+      - skill/stages/run/scripts/gen_batch.sh
+      - skill/stages/run/scripts/hpc_reattach.sh
+      - skill/stages/check-run/scripts/check_outputs.py
+    docs:
+      - skill/stages/run/reference/restart.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/run/reference/run-manifest.md
+      - skill/stages/run/reference/launch-hpc.md
+      - doc/source/user/input.rst
+
+  # solver-fatal token set and its consumers (issue #217)
+  - name: fatal-token-set
+    match:
+      - skill/warmx/reference/fatal-tokens.tsv
+      - skill/warmx/scripts/gen_fatal_tokens.py
+      - skill/warmx/scripts/fatal_tokens.sh
+      - skill/stages/run/scripts/worker.sh
+      - skill/stages/debug/scripts/triage.sh
+      - skill/stages/validate/scripts/gate_common.sh
+      - skill/stages/check-run/scripts/check_outputs.py
+      - skill/stages/check-run/scripts/run_state.py
+    docs:
+      - skill/stages/validate/SKILL.md
+      - skill/stages/run/reference/worker-queue.md
+      - skill/stages/debug/SKILL.md
+      - skill/stages/debug/reference/symptom-catalog.md
+      - skill/stages/check-run/SKILL.md
+      - skill/examples/IonoAMR/README.md
+
+  # source-line provenance checked by build_schema.py --check-citations (issue #221)
+  - name: source-citations
+    match:
+      - src/*.f
+    docs:
+      - skill/stages/case-setup/scripts/citation_rules.py
+      - skill/stages/case-setup/scripts/build_schema.py
+      - doc/source/developer/parameters.rst
+      - AGENTS.md
+
+  # python build tools: dependency engine, call_tree, syncHeader; symlinks in both spellings
+  - name: build-tools
+    match:
+      - config/fortran_deps.py
+      - config/syncHeader
+      - config/configure
+      - src/configure
+      - .gitignore
+      - config/get_dependencies
+      - config/call_tree
+      - src/get_dependencies
+      - src/call_tree
+      - src/syncHeader
+      - skill/stages/build/tests/conftest.py
+      - skill/stages/build/tests/test_fortran_deps.py
+      - skill/stages/build/tests/test_config_tools.py
+    docs:
+      - src/FILES.md
+      - AGENTS.md
+      - doc/source/user/prerequisites.rst
+      - doc/source/developer/parameters.rst
+      - skill/stages/build/SKILL.md
+      - skill/warmx/reference/site-vega.md
+      - skill/warmx/reference/knowledge-map.md
+
+  # browser run report: report stage code and the formats it reads (issue #650)
+  - name: browser-report
+    match:
+      - skill/stages/report/scripts/*.py
+      - skill/stages/report/scripts/*.sh
+      - skill/stages/report/scripts/*.js
+      - skill/stages/report/assets/js/*.js
+      - skill/stages/report/assets/schema/*.json
+      - skill/stages/report/assets/templates/*
+      - skill/stages/report/assets/css/*.css
+      - skill/stages/report/assets/js/order.json
+      - skill/stages/report/assets/font/*
+      - skill/stages/report/assets/field_policy.json
+      - skill/stages/report/assets/figure_style.json
+      - skill/stages/report/assets/lut/luts.json
+      - skill/stages/report/assets/geo/*
+      - skill/stages/postprocess/scripts/block_mosaic.py
+      - skill/stages/postprocess/scripts/geo.py
+      - skill/stages/postprocess/scripts/grid_io.py
+      - skill/stages/run/scripts/gen_batch.sh
+      - skill/stages/run/scripts/manifest.py
+      - src/output/block_vtk.f
+      - src/amr/hierarchy/amr_vtk.f
+      - src/ionosphere/plasma/ion_lattice.f
+      - src/neutral/background/background_interp.f
+      - src/output/output_registry.f
+      - src/tools/grid_topography.f
+      - src/grid/grid_hdr.f
+      - src/output/plane_fields.f
+      - src/parallel/iono_band_kbeg.f
+      - src/ionosphere/patches/amr_iono_fam.f
+      - src/amr/hierarchy/amr_family.f
+      - src/driver/step_cfl_rate.f
+      - src/driver/init.f
+      - src/driver/step_sequence.f
+      - src/neutral/turbulence/update_vis.f
+      - src/neutral/dynamics/neutral_budget.f
+      - src/output/history_io.f
+      - skill/warmx/reference/fatal-tokens.tsv
+      - skill/stages/case-setup/warmx_inp_schema.json
+      - src/neutral/boundary/set_sponge.f
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+      - src/neutral/dynamics/rhs_fluxes.f
+      - src/grid/grid_metrics.f
+      - src/ionosphere/potential/ion_potential.f
+      - src/driver/cfl_limits.f
+      - src/neutral/dynamics/neutral_tmean.f
+      - src/driver/warmx.f
+      - src/output/region_output.f
+      - src/neutral/background/wind_header.f
+      - src/neutral/background/background_adjust.f
+      - src/neutral/background/set_atmos.f
+      - src/neutral/background/atmos_master.f
+      - src/neutral/background/set_bak_prof.f
+      - src/ionosphere/plasma/iono_top_conduct.f
+      - skill/stages/assimilation/scripts/wind_file.py
+      - skill/stages/postprocess/scripts/compute_psd.py
+      - src/neutral/filters/solution_filter.f
+      - src/tools/convert_filt.f
+      - src/neutral/dynamics/neutral_ic_formers.f
+      - src/neutral/background/get_background.f
+      - src/tools/grid_cartesian.f
+      - src/tools/grid_generation.f
+      - src/ionosphere/plasma/iono_couple.f
+      - src/parallel/set_range.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/neutral/background/read_background_wind.f
+      - skill/stages/postprocess/scripts/compute_flux.py
+      - skill/stages/postprocess/scripts/field_registry.py
+      - skill/stages/postprocess/scripts/hist_table.py
+      - skill/stages/postprocess/scripts/params_io.py
+      - skill/stages/postprocess/scripts/background.py
+      - skill/stages/postprocess/scripts/vtk_io.py
+      - skill/stages/postprocess/scripts/ckpt_container.py
+      - skill/stages/postprocess/scripts/slice_io.py
+      - skill/stages/postprocess/scripts/frame_raster.py
+      - skill/stages/postprocess/scripts/diag_core.py
+      - skill/stages/postprocess/scripts/diag_wave.py
+      - skill/stages/postprocess/scripts/diag_coupling.py
+      - skill/stages/postprocess/scripts/diag_budget.py
+      - skill/stages/postprocess/scripts/filt_record.py
+      - skill/stages/postprocess/scripts/diag_frequency.py
+      - skill/stages/postprocess/scripts/diag_separation.py
+      - skill/stages/postprocess/scripts/contour_mesh.py
+      - skill/stages/validate/scripts/striping_gate/stripe_a2.py
+      - src/lib/fileop_subs.f
+      - src/checkpoint/hdr_stamp.f
+      - skill/stages/validate/amr_battery/twin_distance.py
+      - src/amr/hierarchy/amr_checkpoint.f
+      - src/grid/mesh_blocks.f
+      - skill/stages/case-setup/scripts/gen_deck.py
+      - skill/stages/case-setup/field_registry.json
+      - src/input/param_reader.f
+      - src/input/input_processing.f
+      - src/output/write_dims.f
+      - skill/stages/case-setup/scripts/validate_deck.py
+      - skill/stages/case-setup/scripts/schema_io.py
+      - skill/stages/validate/amr_battery/run_battery.sh
+      - skill/stages/validate/verify_battery/run_verify.sh
+      - src/checkpoint/run_header_io.f
+      - src/neutral/turbulence/overturning_mixing.f
+      - src/checkpoint/checkpoint_driver.f
+      - src/checkpoint/checkpoint_io.f
+      - src/neutral/turbulence/vis_cap.f
+    docs:
+      - skill/stages/report/SKILL.md
+      - skill/stages/report/reference/developing.md
+      - skill/stages/case-setup/SKILL.md
+      - skill/stages/report/scripts/README.md
+      - skill/stages/report/reference/bundle-format.md
+      - skill/stages/report/reference/design-system.md
+      - skill/stages/report/reference/figure-export.md
+      - doc/source/user/report.rst
+      - NOTICE
+      - doc/source/user/running.rst
+      - doc/source/user/slices.rst
+      - skill/warmx/reference/file-flow-and-invariants.md
+      - skill/stages/run/reference/run-manifest.md
+      - skill/stages/run/reference/worker-queue.md
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/stages/postprocess/SKILL.md
+      - skill/stages/postprocess/scripts/README.md
+      - skill/warmx/reference/site-vega.md
+      - doc/source/theory/wave_diagnostics.rst
+      - skill/stages/postprocess/reference/diagnostics.md
+      - skill/warmx/reference/executables.md
+
+  # figure typeface of the matplotlib plotters (issue #677)
+  - name: postprocess-figure-style
+    match:
+      - skill/stages/postprocess/scripts/*.py
+      - skill/stages/postprocess/scripts/requirements.txt
+      - skill/stages/grid/scripts/plot_grid.py
+      - skill/stages/assimilation/scripts/plot_wind.py
+      - skill/stages/assimilation/scripts/convert_assim_data.py
+      - NOTICE
+    docs:
+      - skill/stages/postprocess/scripts/README.md
+      - skill/stages/postprocess/SKILL.md
+      - skill/stages/grid/scripts/README.md
+      - skill/stages/report/reference/design-system.md
+      - skill/stages/report/reference/figure-export.md
+      - doc/source/user/report.rst
+      - doc/source/user/postprocess.rst
+      - doc/source/user/prerequisites.rst
+      - skill/stages/assimilation/scripts/plot_wind.py
+      - skill/stages/assimilation/scripts/convert_assim_data.py
+
+  # configuration-aware diagnostics of the postprocess stage (issue #850)
+  - name: postprocess-diagnostics
+    match:
+      - skill/stages/postprocess/scripts/diag_*.py
+      - skill/stages/postprocess/scripts/frame_raster.py
+      - skill/stages/postprocess/scripts/compute_psd.py
+      - skill/stages/postprocess/scripts/params_io.py
+      - skill/stages/postprocess/scripts/background.py
+      - skill/stages/postprocess/scripts/pp_cli.py
+      - skill/stages/postprocess/scripts/warmx_diag.py
+      - skill/stages/postprocess/reference/diagnostics.md
+    docs:
+      - doc/source/theory/wave_diagnostics.rst
+      - doc/source/user/postprocess.rst
+      - skill/stages/postprocess/reference/diagnostics.md
+      - skill/stages/postprocess/SKILL.md
+      - skill/stages/postprocess/scripts/README.md
+      - skill/stages/report/reference/bundle-format.md
+      - skill/stages/report/reference/design-system.md
+      - doc/source/user/report.rst
+      - skill/stages/report/reference/figure-export.md
+      - skill/warmx/reference/executables.md
+
+  # dynamic patch forest on the W3-1536 terrain wave class and its terrain wall forcing (issues #885, #928)
+  - name: amr-wave-case
+    match:
+      - src/amr/hierarchy/amr_adapt.f
+      - src/amr/hierarchy/amr_indicator.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/amr/implicit/amr_krylov.f
+      - src/neutral/imex/imex_krylov_diffusion.f
+      - skill/examples/NZ2D/W3_1536/*/*/case-spec.json
+      - skill/examples/NZ2D/W3_1536/*/*/warmx.inp
+      - skill/examples/NZ2D/W3_1536/ZonedWholeStep/warmx.inp
+      - skill/examples/NZ2D/W3_1536/ZonedWholeStep/case-spec.json
+      - skill/examples/NZ2D/W3_1536/grid.inp
+      - src/neutral/boundary/wall_ladder.f
+      - src/neutral/background/get_background.f
+    docs:
+      - doc/source/user/amr_wave_case.rst
+      - doc/source/user/amr.rst
+      - skill/examples/NZ2D/W3_1536/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZone/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZoneAMR/README.md
+      - skill/examples/NZ2D/W3_1536/ZonedAMR/README.md
+      - skill/examples/NZ2D/W3_1536/Zoned/README.md
+      - skill/examples/NZ2D/W3_1536/ZonedWholeStep/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZone/OneWay/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZone/TwoWay/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZoneAMR/OneWay/README.md
+      - skill/examples/NZ2D/W3_1536/SingleZoneAMR/TwoWay/README.md
+      - skill/examples/NZ2D/W3_1536/ZonedAMR/OneWay/README.md
+      - skill/examples/NZ2D/W3_1536/ZonedAMR/TwoWay/README.md
+      - skill/examples/NZ2D/W3_1536/Zoned/OneWay/README.md
+      - skill/examples/NZ2D/W3_1536/Zoned/TwoWay/README.md
+      - skill/examples/NZ2D/README.md
+      - doc/source/user/examples/index.rst
+      - skill/stages/case-setup/reference/intake-axes.md
+
+  # forest release rule and setup statements (issue #887)
+  - name: amr-release-and-setup-statements
+    match:
+      - src/amr/hierarchy/amr_adapt.f
+      - src/amr/hierarchy/amr_driver.f
+      - src/input/check_inputs.f
+      - src/output/history_io.f
+      - src/neutral/turbulence/overturning_forest.f
+      - src/neutral/turbulence/overturning_mixing.f
+      - skill/stages/case-setup/scripts/validate_deck.py
+    docs:
+      - doc/source/user/amr.rst
+      - doc/source/theory/amr.rst
+      - doc/source/user/running.rst
+      - skill/warmx/reference/arch-forest.md
+      - skill/stages/case-setup/scripts/_enrichment.json
+      - skill/stages/case-setup/case_model.yaml
+
+  # forest history columns and frame-0 coefficients (issue #887; arch-forest/regrid-and-history.md)
+  - name: forest-history-columns
+    match:
+      - src/ionosphere/plasma/ionospheric_dynamics.f
+      - src/ionosphere/patches/iono_cf_handoff.f
+      - src/driver/step_sequence.f
+      - src/amr/stepping/amr_budget.f
+      - src/driver/warmx.f
+    docs:
+      - doc/source/user/running.rst
+      - doc/source/user/amr.rst
+      - doc/source/user/zones.rst
+      - doc/source/user/slices.rst
+      - doc/source/theory/amr.rst
+      - doc/source/theory/ionosphere.rst
+      - skill/warmx/reference/arch-forest.md
+      - skill/warmx/reference/arch-ionosphere.md
+      - skill/warmx/reference/arch-core.md
+      - skill/warmx/reference/file-flow-and-invariants.md
+
+  # the idealized neutral examples (decks, background files, scripts, READMEs) and the library's status ledger
+  - name: idealized-examples
+    match:
+      - skill/examples/Packet2/*
+      - skill/examples/LambLine2D/*
+      - skill/examples/QuakePulse2D/*
+      - skill/examples/ShearWave3D/*
+      - skill/examples/README.md
+    docs:
+      - skill/examples/README.md
+      - skill/examples/Packet2/README.md
+      - skill/examples/LambLine2D/README.md
+      - skill/examples/QuakePulse2D/README.md
+      - skill/examples/ShearWave3D/README.md
+      - doc/source/user/examples/index.rst
+      - doc/source/user/examples/packet2.rst
+      - doc/source/user/configuring.rst
+      - doc/source/user/running.rst
+      - doc/source/user/input.rst
+      - README.md
+      - doc/source/theory/hydrostat.rst
+      - doc/source/theory/imex_dycore.rst
+      - doc/source/theory/surface_forcing.rst
+      - doc/source/theory/char_bc.rst
+      - skill/stages/check-run/SKILL.md
+      - skill/stages/perf/reference/measured-baselines.md
+      - skill/stages/grid/reference/cartesian.md
+      - skill/stages/case-setup/reference/intake-axes.md
+      - skill/stages/case-setup/reference/user-prompt-template.md
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/stages/validate/SKILL.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/scripts/reflect_gate/README.md
+      - skill/warmx/SKILL.md
+
+  # the carried plasma engine's mesh, its file, its generator and its certificate (issue #1051)
+  - name: carried-plasma-mesh
+    match:
+      - src/ionosphere/fa_mesh/*.f
+      - src/verify/fa_verify.f
+      - src/verify/fa_oracle.f
+      - skill/stages/grid/scripts/plasma_mesh.py
+      - src/lib/fileop_subs.f
+    docs:
+      - skill/warmx/reference/arch-ionosphere/carried-plasma-mesh.md
+      - skill/stages/case-setup/reference/case-spec.md
+      - skill/warmx/reference/executables.md
+      - skill/stages/grid/scripts/README.md
+      - skill/stages/validate/verify_battery/README.md
+      - skill/stages/validate/verify_battery/verify.tsv
+      - src/FILES.md
+
+  # catch-all: every solver source and the per-file inventory (kept last)
+  - name: src-inventory
+    match:
+      - src/*.f
+    docs:
+      - src/FILES.md

@@ -1,0 +1,351 @@
+{
+ "schema_version": 1,
+ "axes": {
+  "excitation": {
+   "multi_select": true,
+   "options": {
+    "none": {
+     "fixes": {
+      "i_wave_source": 0
+     },
+     "exclusion_group": "ic",
+     "desc": "no explicit wave source (decaying turbulence / scalar test)"
+    },
+    "ic_packet": {
+     "fixes": {
+      "i_wave_source": 1
+     },
+     "exclusion_group": "ic",
+     "desc": "gravity-wave source (i_wave_source 1), windowed in each direction whose packet_width_* is nonzero; every width zero is the plane wave at all altitudes"
+    },
+    "surface": {
+     "fixes": {
+      "iubc_z1": 11
+     },
+     "desc": "prescribed surface forcing from boundary.surface (earthquake / tsunami / surface-pressure sources; w, dz, and p channels -- issues #41/#47; the file, not the deck, carries the waveform)"
+    },
+    "terrain": {
+     "fixes": {
+      "i_grid": 2
+     },
+     "desc": "orographic excitation -- flow over the terrain mesh"
+    }
+   }
+  },
+  "background": {
+   "multi_select": false,
+   "options": {
+    "column": {
+     "upstream_stage": "assimilation",
+     "desc": "a column background.neutral (the text form on the ladder engine) -- one column of T, u and v over height, static or in #records interpolated to the model time, with its composition table and gravity law; built by the assimilation stage (an MSIS quiet column, an idealized column, or a reanalysis column)"
+    },
+    "lattice": {
+     "fixes": {
+      "i_backg_flux": 1,
+      "i_wave_source": 0
+     },
+     "upstream_stage": "assimilation",
+     "desc": "a lattice background.neutral (the binary form on the array engine, the full-background class) -- winds, temperature and pressure on a (t, z, y, x) lattice built by the upstream assimilation stage"
+    }
+   },
+   "sub_options": {
+    "wind_damping": {
+     "selector": {
+      "flag": "i_damp_wind",
+      "allowed": [
+       0,
+       1
+      ]
+     },
+     "desc": "start-up wind ramp (a background/mean-state modifier, NOT a wave source) -- 1 brings the background wind in over 4 t_force (tanh) with its near-ground mask (the pair stated whole or derived from the terrain maximum and z1_fade); 0 imposes the background wind from t = 0"
+    }
+   }
+  },
+  "packages": {
+   "multi_select": true,
+   "options": {
+    "ionosphere": {
+     "selector": {
+      "flag": "i_ionosphere",
+      "allowed": [
+       1,
+       2
+      ]
+     },
+     "desc": "seven-species ion module: i_ionosphere 1=one-way, 2=two-way (standard recipe: spin up at 1, restart at 2). 3-D is selected by Ny>1 ALONE -- a grid choice, not a package flag (Ny=2 refused). Two-way production envelope (imex_krylov + theta_imp=1.0 + floor lock): doc/source/theory/ionosphere.rst"
+    },
+    "explicit": {
+     "fixes": {
+      "i_dycore": 0
+     },
+     "exclusion_group": "dycore",
+     "kind": "structural",
+     "desc": "explicit dynamical core (the bit-identical default; fastest per step for low tops)"
+    },
+    "imex_krylov": {
+     "fixes": {
+      "i_dycore": 1
+     },
+     "exclusion_group": "dycore",
+     "kind": "structural",
+     "desc": "IMEX core with matrix-free PCG (Krylov) treatment of the complete diffusion operator -- the two-way ionosphere production core (schema requires theta_imp >= 0.8). The RKC kernel is internal machinery of this path (the terminal rung of its out-of-loop solve and, on the patch forest, the whole-forest fallback of the level-coupled implicit diffusion solve), not a deck selection; rkc_s_max is the budget of one of its passes, an interval too stiff for it being subdivided rather than stopping the run. The solve is admitted on NON-PERIODIC laterals on EVERY grid class (issue #326): the schema admits the lateral velocity codes iubc_x1/x2/y1/y2 in {0, 5, 8} and the lateral temperature codes itbc_x1/x2/y1/y2 in {0, 1, 5, 8}, so an open (8) or wall (0) lateral deck takes this core instead of being routed to the explicit one; a code outside those sets is refused for the solve on every class, the plain-Cartesian single-zone class included"
+    },
+    "amr_static_band": {
+     "fixes": {
+      "i_amr": 1,
+      "amr_regrid_int": 0,
+      "i_amr_spinup": 1
+     },
+     "exclusion_group": "amr",
+     "kind": "structural",
+     "desc": "patch AMR, static/refine-only band pre-refined at setup (z_amr_lo/z_amr_hi) -- the best fidelity-per-patch production recipe (doc/source/user/amr.rst)"
+    },
+    "amr_dynamic": {
+     "fixes": {
+      "i_amr": 1
+     },
+     "selector": {
+      "flag": "amr_ind",
+      "allowed": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "exclusion_group": "amr",
+     "desc": "patch AMR, dynamic regrid on the amr_ind indicator (1 rho-deviation for thermals, 3 curvature for waves, 4 ion-aware). The measured wave recipe is the amr_wave_recipe POSTURE below, not prose here: name it beside this package on a dynamic wave deck; on an ion deck refined by the ion vote name the amr_ion_vote_recipe POSTURE instead."
+    }
+   },
+   "sub_options": {
+    "iono_open_x": {
+     "selector": {
+      "flag": "i_iono_bc_x",
+      "allowed": [
+       0,
+       1
+      ]
+     },
+     "only_with": [
+      "ionosphere"
+     ],
+     "desc": "ion transport on the x lateral faces -- 0 periodic, 1 open (lateral export)"
+    },
+    "iono_open_y": {
+     "selector": {
+      "flag": "i_iono_bc_y",
+      "allowed": [
+       0,
+       1
+      ]
+     },
+     "only_with": [
+      "ionosphere"
+     ],
+     "desc": "ion transport on the y lateral faces -- 0 periodic, 1 open (field-aligned export at ALO; the IonoOpenY recipe pairs it with the ion sponge + Neumann potential caps)"
+    },
+    "iono_two_way_safeguards": {
+     "fixes": {
+      "i_iono_floor_lock": 1
+     },
+     "only_with": [
+      "ionosphere"
+     ],
+     "certifying_record": {
+      "file": "doc/source/theory/ionosphere.rst",
+      "section": "Configuration guidance"
+     },
+     "desc": "POSTURE (fixes only, no selector): the ion-side safeguard of the certified two-way configuration -- the E-region floor-onset lock (certifying record: doc/source/theory/ionosphere.rst, production envelope). check_inputs refuses i_iono_floor_lock 0 at i_ionosphere 2 and warns at 1, because the untreated E-region floor loop terminates daytime runs at t ~ 13 ks (issue #125). The posture held three further records until issue #386 -- the damping of the lagged-Hall Picard outer and the exit metric and acceleration that damping needed to converge inside the outer budget -- and they left it with the outer loop itself: the Hall operator now sits inside the one Krylov space of the potential solve, whose exit is the perpendicular-scaled backward error at ipot_tol (issue #526). The set is CORE-INDEPENDENT -- the potential solve stays on the base grid under patch AMR and the floor lock is a property of the ion module, not of the neutral core -- so a deck outside the Krylov envelope names this posture on its own instead of restating the magnitude: an explicit-core one-way case, or an AMR-hosted one-way case (IonoAMR) that names imex_krylov without the rest of the envelope. It carries NO i_ionosphere condition: both legs of the standard spin-up recipe (one-way at 1, restart at 2) run it."
+    },
+    "iono_two_way_envelope": {
+     "fixes": {
+      "i_dycore": 1,
+      "theta_imp": 1.0
+     },
+     "requires_all": [
+      "ionosphere",
+      "iono_two_way_safeguards"
+     ],
+     "exclusion_group": "dycore",
+     "certifying_record": {
+      "file": "doc/source/theory/ionosphere.rst",
+      "section": "Configuration guidance"
+     },
+     "desc": "POSTURE (fixes only, no selector): the CORE half of the certified two-way ionosphere production envelope -- the IMEX Krylov core at theta_imp 1.0 (certifying record: doc/source/theory/ionosphere.rst, production envelope). The ion-side half is the separate iono_two_way_safeguards posture, and this one requires_all it: the certified envelope is this core WITH those safeguards, so the pair stays inseparable here while a non-Krylov ionosphere deck can still name the safeguards on their own. Because it fixes i_dycore it IS the dynamical-core selection and carries exclusion_group dycore: name it INSTEAD of imex_krylov, never together with a core package. Under patch AMR this pairing is one level-coupled implicit diffusion solve over every leaf of the forest, which is the one IMEX arrangement the forest hosts; a deck that wants the core without the rest of the envelope names imex_krylov + iono_two_way_safeguards instead. It carries NO i_ionosphere condition: the standard two-way recipe is a one-way spin-up leg (i_ionosphere 1) followed by a restart at 2, and both legs run the same core envelope, so the posture is the right selection on the spin-up leg too."
+    },
+    "iono_band_layout": {
+     "fixes": {
+      "i_pencil_ion": 1
+     },
+     "only_with": [
+      "ionosphere"
+     ],
+     "certifying_record": {
+      "file": "skill/stages/perf/reference/measured-baselines.md",
+      "section": "Issue #276 \u2014 the measured two-block layout objective, the exact band-cut partitioner, and the unzoned coverage"
+     },
+     "desc": "POSTURE (fixes only, no selector): the exact ion-band z-pencil partition (i_pencil_ion 1, issues #150/#276/#281) -- the layout intent that the ion band and the neutral cells are balanced as two separate blocks with a mandatory cut at the band bottom, instead of the historical neutral-cell-only layout. Measured whole-step reductions on the classes where the cut has room to work: -27% zoned 3-D coupled, -7.0% unzoned 3-D coupled, -4.1% zoned 2-D at np96. The partition ITSELF stays solver-resolved: n_pencil_y / n_pencil_z are recomputed from the mesh, the zone table and the rank count on every run (set_pencil_dims), so a spec never authors them (rule R2, doc/source/developer/parameters.rst). The three cost-model controls the partition consults -- w_pencil_ion, f_pencil_ncap, n_pencil_zmin -- are internal-tier overrides: f_pencil_ncap and n_pencil_zmin carry set_labels defaults that ARE the certified posture, and w_pencil_ion is RESOLVED at run time from the calibration record of the restart header when the deck omits it, falling back to 10.0 on a first leg (issue #332), so this posture fixes the intent key alone and the deck records the decision, not the calibration. At an UNCHANGED rank count the calibrated layout replaces the previous one whenever the layout objective gains more than 2%, whatever the deck's determinism posture; the re-layout is bitwise-inert under the deterministic-summation keys and at roundoff level otherwise, and the echo states which of the two the deck is. A rank-count change, and the first leg to select the exact partition after a leg that did not, have no previous layout to compare against and take the calibrated weight directly. A chain that must hold ONE layout across its legs states w_pencil_ion at the effective weight the echo printed, which is the posture for a bit-reproducibility study, a restart-versus-straight comparison or a reproduction from a checkpoint. Under patch AMR (i_amr 1) the partition cuts the base slab of the forest, which hosts the ion module, while the leaves keep their own partition; the layout meter is disarmed there, so the weight is the fallback 10.0 unless the deck states it (issue #347). On the unzoned 2-D class, where the same selection measured neutral on one small vehicle, a packages_excludes advisory row states that measurement and the posture stands, as the solver admits it with a NOTE."
+    },
+    "layout_invariant": {
+     "fixes": {
+      "i_ipot_det_sum": 1
+     },
+     "fixes_when": [
+      {
+       "when": {
+        "i_dycore": 1
+       },
+       "fixes": {
+        "i_imp_det_sum": 1
+       }
+      }
+     ],
+     "certifying_record": {
+      "file": "skill/stages/perf/reference/measurement.md",
+      "section": "2 \u2014 Comparison design"
+     },
+     "desc": "POSTURE (fixes only, no selector): bitwise layout-invariance of the run, so that an A/B pair at two decompositions is comparable byte for byte (issues #79/#280). i_ipot_det_sum 1 orders every cross-rank reduction of the ionosphere solve chain. The second key is GUARDED: on an IMEX Krylov diffusion deck (i_dycore 1) the neutral state reaches the conductances through the IMEX PCG inner products, so i_imp_det_sum 1 is needed as well -- and it is REFUSED by check_inputs on any other core, which is why it is supplied by a fixes_when group keyed on the resolved core rather than fixed unconditionally. The posture carries no only_with: the intent is core-scoped, not ionosphere-scoped, and a neutral Krylov deck carries both keys legitimately (a nonzero i_ipot_det_sum on i_ionosphere 0 draws a solver WARNING and is otherwise inert); no such deck ships at present -- the former ALO2D neutral control was one. The posture is the bitwise-invariance INSTRUMENT and nothing else: it is no precondition of the run-time calibrated band weight, which changes the layout of a chain on its own gain test whatever the determinism posture (issue #332). What the keys decide there is only the kind of perturbation a re-layout carries -- bitwise-inert with them, at roundoff level without -- and a chain that must hold ONE layout states w_pencil_ion instead. No hard relation is encoded in either direction, and the instrument is not free (about +19% whole run on the IonoOpenY np8 vehicle)."
+    },
+    "breaking_wave_closure_2d": {
+     "fixes": {
+      "n_les": 3,
+      "i_ovmix": 1,
+      "c_ovmix": 0.3
+     },
+     "certifying_record": {
+      "file": "doc/source/theory/viscous.rst",
+      "section": "Prognostic turbulent-kinetic-energy closure (n_les=3)"
+     },
+     "desc": "POSTURE (fixes only, no selector): the two-dimensional breaking-wave closure posture -- the prognostic turbulent-kinetic-energy closure beside the convective mixing of resolved overturning layers, c_ovmix at its default (chosen because the W3 window completes with it, not taken from a reference) -- the measured configuration of issue #407; no shipped production deck arms it, and whether the shear-unstable cells of a production case need a closure is not established (issue #992; doc/source/theory/viscous.rst, the measured record of the n_les=3 section: the NZ2D W3 window completes in 26 541 steps where the closure alone terminates at 13 325 s and the closure-free control at 12 553 s; the algebraic closure beside i_ovmix, n_les 1, is its control). check_inputs requires the deviation convention i_diff_meanU/T 1, or i_backg_flux 1 on a full-background deck, for i_ovmix, refuses i_ovmix with periodic z, n_les /= 0 under i_amr 1 (so this posture is a zone-engine and slab posture; the patch forest runs i_ovmix 1 alone, issue #559), and n_les 3 on the full-grid path, with the forced bottom iubc_z1 11, with periodic z and at n_skip_model above 1; on a three-dimensional deck that resolves the transverse breakdown the overturning mixing adds to the resolved mixing and is expected off (issue #409), which no measurement has yet certified."
+    },
+    "amr_wave_recipe": {
+     "fixes": {
+      "amr_ind": 3,
+      "amr_rho_exp": 0.25,
+      "amr_ahi": 0.05,
+      "amr_alo": 1e-09,
+      "amr_rt_tol": 1e-09,
+      "amr_cf_ramp": 8
+     },
+     "requires_all": [
+      "amr_dynamic"
+     ],
+     "certifying_record": {
+      "file": "doc/source/user/amr.rst",
+      "section": "Recommended configurations"
+     },
+     "desc": "POSTURE (fixes only, no selector): the measured dynamic-wave AMR recipe -- the curvature indicator with density weighting, a low refine threshold with refine-only growth, the two-grid release veto (it holds a family whose round trip exceeds amr_rt_tol; amr_driver.f amr_rt_veto(), issue #887) and the coarse-fine ghost slope ramp. Measured on the exp0 campaign: this was the best dynamic configuration, and the 1e-9 release tolerance reduces the acute aloft excess about fivefold and improves early relRMS(u) about fourfold at no coverage or wall cost (doc/source/user/amr.rst, Recommended configurations). requires_all amr_dynamic (AND): the recipe is the dynamic-regrid class, so it cannot be named on a static/refine-only band deck -- amr_static_band and amr_dynamic are already mutually exclusive through the amr group. It also supplies amr_dynamic's selector value amr_ind, so a spec naming both postures states neither the recipe nor amr_ind itself. amr_alo 1.0e-9 makes the forest REFINE-ONLY in effect: a family is released only where its measure falls below amr_alo (amr_adapt.f amr_dyn_tags()), a quiescence this threshold practically never admits, and where the veto passes its round trip, so the dynamic forest grows and does not coarsen (doc/source/user/amr.rst, the recipe's refine-only growth); a case that must demonstrate release drops the posture and states the six records with its own amr_alo below amr_ahi/4 and an amr_rt_tol that does not withhold every release (where amr_rt_tol lies below the round trip at amr_alo, about amr_alo**2/(8 w), the veto and not amr_alo sets the release threshold, a NOTE the solver prints at setup; issue #887); the posture measured on the W3-1536 zoned forest is amr_alo 0.005, amr_nquiet 4, amr_ema_tau 0, amr_rt_tol 0 (skill/examples/NZ2D/W3_1536, issue #885)."
+    },
+    "amr_ion_vote_recipe": {
+     "fixes": {
+      "amr_ind": 4,
+      "amr_rho_exp": 0.25,
+      "amr_ahi": 0.05,
+      "amr_alo": 1e-09,
+      "amr_rt_tol": 1e-09,
+      "amr_cf_ramp": 8,
+      "amr_ion_ahi": 0.0024,
+      "i_amr_spinup": 2
+     },
+     "requires_all": [
+      "amr_dynamic",
+      "ionosphere"
+     ],
+     "certifying_record": {
+      "file": "doc/source/user/amr.rst",
+      "section": "Recommended configurations"
+     },
+     "desc": "POSTURE (fixes only, no selector): the measured ion-vote recipe of the coupled dynamic forest -- the six records of the wave recipe with the indicator selector amr_ind 4 (the curvature trigger OR'd with the ion-interest vote on the electron density) and the vote threshold amr_ion_ahi 2.4e-3, the value the registered selection reading of issue #483 chose on the IonoTID vehicle (the full-field statistic at 3e-4, in both planes) and the threshold of the production vote forest, which reads the refined reference within the vote bars D_TEC 1.0e-2 and D_NmF2 3.2e-3 on the window that certified it and D_NmF2 above 3.2e-3 at the ends of the three later W3-1536 windows (issue #337; doc/source/user/amr.rst, Recommended configurations). requires_all amr_dynamic and ionosphere (AND): the vote is a dynamic-regrid indicator and reads the ion module's electron density. It supplies amr_dynamic's selector value amr_ind, so it is excluded beside amr_wave_recipe (which fixes amr_ind 3) by a packages_excludes row. The start is the initial hierarchy i_amr_spinup 2 (issue #506): a fresh deck forms its refined leaves before the first step by rounds of the regrid pipeline, each newborn leaf evaluated at its own cells, because on IonoTID the dynamic start's first leaves, prolonged at its first regrid, carried 1.21 times the structure error of u' of a native start on those leaves over 0-450 s (a share of 0.170 against the materiality bar 0.10); a production deck that enters the forest by restart continues on its frame's forest, or starts a plain frame's carve at level 0, under the same value. Not fixed: amr_ion_lmax, amr_max_level and amr_regrid_int (the deck geometry) and t_amr_start, which the case states. Its amr_alo 1.0e-9 is the wave recipe's, so the forest is REFINE-ONLY on the neutral measure (amr_adapt.f amr_dyn_tags() releases a family only below amr_alo and never where the ion vote fires); on the regrid rows of the W3-1536 vote windows ntag_c reads 0 on every row. A case that must demonstrate release drops the posture and states the records with its own amr_alo and amr_rt_tol (the wave recipe's description states the measured W3 posture)."
+    },
+    "amr_subcycle": {
+     "selector": {
+      "flag": "i_amr_subcycle",
+      "allowed": [
+       0,
+       1
+      ]
+     },
+     "only_with": [
+      "amr_static_band",
+      "amr_dynamic"
+     ],
+     "desc": "Berger-Oliger per-level dt subcycling (i_amr_subcycle=1); wall win where coarse cells dominate. It composes with either core: with the explicit core, and with the forest IMEX arrangement, whose one level-coupled solve then runs once per COARSE step in the level-0 tail after the descents while no level runs a diffusion pass of its own."
+    }
+   }
+  }
+ },
+ "exclusions": [
+  {
+   "group": "ic",
+   "reason": "ic_packet and none both set i_wave_source -- pick at most one."
+  },
+  {
+   "group": "dycore",
+   "reason": "explicit, imex_krylov and the iono_two_way_envelope posture all set i_dycore -- pick at most one dynamical-core package (none selected = the explicit default; the envelope posture supplies the Krylov core itself, so it replaces imex_krylov rather than accompanying it)."
+  },
+  {
+   "group": "amr",
+   "reason": "amr_static_band and amr_dynamic both set i_amr and the regrid mode -- pick at most one AMR package."
+  }
+ ],
+ "illegal_cells": [
+  {
+   "excitation_any": [
+    "ic_packet"
+   ],
+   "background": "lattice",
+   "reason": "a fresh start on a lattice background.neutral forms no wave source (the deck check refuses i_wave_source 1 there); a wave packet cannot coexist with a lattice background. Excite a lattice case via terrain or the surface forcing instead."
+  }
+ ],
+ "packages_excludes": [
+  {
+   "packages_any": [
+    "amr_static_band",
+    "amr_dynamic"
+   ],
+   "package": "explicit",
+   "when": {
+    "i_ionosphere": 2
+   },
+   "reason": "two-way ionosphere under AMR requires the forest-hosted IMEX core (i_dycore=1) -- pick imex_krylov (or the iono_two_way_envelope posture, which supplies the same core), not explicit [schema cross_field \"i_amr == 1 and i_ionosphere == 2\"]. This row keys on the RESOLVED i_ionosphere, not on a package name, so it covers a spec that states the mode in mechanical_params as well as one that reaches it through the ionosphere package selector -- by construction."
+  },
+  {
+   "package": "explicit",
+   "when": {
+    "i_ionosphere": 2
+   },
+   "reason": "two-way coupling requires the implicit Krylov diffusion core (i_dycore=1), which the explicit core does not supply on any grid class -- pick imex_krylov, or the iono_two_way_envelope posture [schema cross_field \"i_ionosphere == 2\"].  This row is the off-the-forest sibling of the AMR row above and, like it, keys on the RESOLVED i_ionosphere rather than on a package name."
+  },
+  {
+   "package": "iono_band_layout",
+   "advise": true,
+   "when": {
+    "Ny": 1,
+    "k_interface1": 0
+   },
+   "reason": "the exact ion-band partition measured NEUTRAL on the unzoned 2-D class on one small vehicle (+1.9% whole step on a 7-second IonoQuiet run at np8, noise class, issue #276), and no production-scale measurement of that class exists; it measured -4.1% on the zoned 2-D class AT np96 (at np48 the same selection measured 8.90% more expensive per step than the weight-1.2 layout -- issue #306, the measurement the run-time weight calibration of issue #332 answers), -7.0% unzoned 3-D and -27% zoned 3-D.  The posture is admitted here, as the solver admits i_pencil_ion 1 with a NOTE; whether the cut pays on this class at production scale is unmeasured, so time the first steps of both layouts where the cost matters [solver NOTE: check_inputs.f i_pencil_ion block; skill/stages/perf/reference/measured-baselines.md]."
+  },
+  {
+   "packages_any": [
+    "amr_wave_recipe"
+   ],
+   "package": "amr_ion_vote_recipe",
+   "reason": "the ion-vote recipe and the wave recipe fix the same six records but amr_ind (4 against 3) -- name one: amr_ion_vote_recipe on an ion deck whose refinement follows the ion vote, amr_wave_recipe on a deck refined on the neutral curvature alone [a model-level exclusion: the two fix sets disagree on amr_ind, which validate_model refuses for any pair that can be named together]."
+  },
+  {
+   "packages_any": [
+    "amr_static_band"
+   ],
+   "package": "amr_ion_vote_recipe",
+   "reason": "the ion-vote recipe starts a fresh dynamic forest from its initial hierarchy (i_amr_spinup 2, issue #506) and the static band pre-refines its window (i_amr_spinup 1) -- name one [a model-level exclusion: the two fix sets disagree on i_amr_spinup, which validate_model refuses for any pair that can be named together; the recipe requires amr_dynamic, which the amr group already excludes beside amr_static_band]."
+  },
+  {
+   "packages_any": [
+    "amr_static_band",
+    "amr_dynamic"
+   ],
+   "note": "AMR excludes every turbulence closure (n_les=1, 2 or 3); zones (k_interface) are admitted at Ny=1 (issue #347) and at Ny>1 under the zone y rule (issue #640: the coarsest zone's y count Ny/2**n, n the interface count, a multiple of n_pencil_y with at least two planes per y block and three at one block; the forest-resident ion plasma included), and at Ny>1 the y direction is decomposed by the deck's n_pencil_y y blocks (issue #640: one block at Ny=1; at Ny>1 a count dividing Ny with at least two planes per block) -- enforced by validate_deck via the schema i_amr cross_field block; not re-encoded here."
+  }
+ ],
+ "_generated_by": "stages/case-setup/scripts/build_schema.py from case_model.yaml -- do not hand-edit; edit the yaml and regenerate"
+}

@@ -1,0 +1,24 @@
+# Background-build working/run artifacts. Per SKILL.md the background.neutral* files are
+# built in a dedicated working directory, separate from the distribution, and are
+# never committed. The skill itself ships only scripts/, *.md, and
+# source_registry.yaml -- no data or build products.
+
+# Per-case working directories (the documented --outdir conventions: ./andes,
+# ./alo, ./ideal, ./background, etc.).
+andes*/
+alo*/
+ideal*/
+background/
+
+# Safety net for stray products if a build is ever run in-place in this dir.
+*.nc
+*.nc4
+*.tar.gz
+column.neutral
+background.[a-z]*
+grid.[a-z]*
+info.[a-z]*
+merge_wind.inp
+input_convert.py
+fort.*
+*_check.png

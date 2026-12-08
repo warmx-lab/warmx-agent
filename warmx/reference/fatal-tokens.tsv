@@ -1,0 +1,51 @@
+# fatal-tokens.tsv -- the ONE maintained set of run.log strings that mean
+# "this run terminated abnormally".  HAND-EDITED source of truth; every
+# consumer (shell fragment, run_state.py block, the two documentation
+# recipes) is GENERATED from it by skill/warmx/scripts/gen_fatal_tokens.py.
+# After editing:  python3 skill/warmx/scripts/gen_fatal_tokens.py --write
+#                 python3 skill/warmx/scripts/gen_fatal_tokens.py --check
+#
+# The pattern column is written ONCE, in the subset of regular-expression
+# syntax that POSIX ERE (grep -E) and Python re share exactly: no groups of
+# any kind, no lookaround, no \d / \s / \w, no POSIX [[:class:]].  The single
+# generator-owned translation is the two-character sequence \t inside a
+# bracket expression, which is emitted as a literal TAB into the shell
+# fragment (POSIX brackets do not interpret \t) and kept as \t in the Python
+# raw string.  Everything else is emitted byte-for-byte into both dialects.
+#
+# class:
+#   ci    case-INSENSITIVE alternative, unconditional
+#   cs    case-SENSITIVE alternative, unconditional (verbatim runtime/solver
+#         strings; case is what keeps a lowercase prose "error:" out)
+#   cx    case-INSENSITIVE alternative, SUPPRESSED when the same line also
+#         carries an `excl` fixed string.  The suppression is scoped to this
+#         class alone, so an `excl` string can never mask an independent
+#         ci/cs alternative that fired on the same line.
+#   excl  fixed string (not a regex) that suppresses the cx class line-wise
+#
+# The pattern strings are matched-output tokens and fall under the carve-out
+# of AGENTS.md, section "Repository writing style": they are reproduced
+# verbatim and are never reworded.
+#
+# Row order is the alternation order of the generated patterns; it decides
+# which alternative supplies the reported token text when several could match
+# at the same position.
+#
+# id	class	pattern	consumers	note
+forrtl	ci	forrtl	all	Intel runtime abort prefix (forrtl: severe (N): ...)
+severe_paren	ci	severe[ \t]*\(	all	Intel severe-error code; \t is expanded by the generator
+segmentation	ci	segmentation	all	gfortran capitalizes 'Segmentation fault' -- must be case-insensitive
+sigsegv	ci	sigsegv	all	gfortran 'Program received signal SIGSEGV'
+mpi_abort	ci	MPI_ABORT	all	Open MPI abort banner
+bad_termination	ci	BAD TERMINATION	all	Open MPI 'BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES'
+killed_by_signal	ci	killed by signal	all	launcher signal report
+fatal_error	ci	Fatal error	all	gfortran/library fatal-error text
+nonzero_status	ci	exited with non-zero status	all	mpirun launcher exit line (issue #209)
+fpe_trap	cx	floating[- ]point exception	all	real SIGFPE trap; suppressed by the ieee_note excl row
+error_stop	cs	ERROR STOP	all	Fortran error stop (src/stop_on_error.f, both teardown paths)
+error_termination	cs	Error termination	all	gfortran 'Error termination. Backtrace:'
+located_error_uc	cs	^[^A-Za-z]*ERROR:	all	the tree's located refusals; [^A-Za-z]* also admits ASan's ==<pid>==
+located_error_mc	cs	^[^A-Za-z]*Error:	all	the mixed-case refusal strings (run_header_io.f, grid_cartesian.f, ...)
+tool_error	cs	\*\*\* ERROR:	all	make/tool-prefixed fatal (Makefile:NN: *** ERROR: ...), the class the old unanchored worker literal caught
+bare_stop_n	cs	^[ \t]*STOP[ \t]+[1-9][0-9]*[ \t]*$	all	a plain `stop <n>`; nonzero code alone on its line
+ieee_note	excl	floating-point exceptions are signalling	all	gfortran benign exit-time IEEE note (fixed string, case-insensitive)

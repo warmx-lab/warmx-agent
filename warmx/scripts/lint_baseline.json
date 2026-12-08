@@ -1,0 +1,31 @@
+{
+ "_about": "Counts that may only shrink; lowered by check_skillset.py --update-baseline, which refuses to raise one or add a file.",
+ "long_lines": {
+  "skill/stages/debug/reference/symptom-catalog.md": 1,
+  "skill/stages/perf/reference/measured-baselines.md": 3,
+  "skill/stages/report/reference/bundle-format.md": 7,
+  "skill/stages/report/reference/figure-export.md": 1,
+  "skill/stages/report/scripts/README.md": 2,
+  "skill/warmx/reference/executables.md": 5,
+  "skill/warmx/reference/glossary.md": 1,
+  "skill/warmx/reference/warmx-inp-parameters.md": 22
+ },
+ "heading_gaps": {
+  "skill/stages/perf/reference/measured-baselines.md": 2,
+  "skill/stages/perf/reference/measurement.md": 1,
+  "skill/stages/report/reference/bundle-format.md": 2,
+  "skill/stages/report/reference/design-system.md": 3,
+  "skill/stages/report/reference/figure-export.md": 1,
+  "skill/warmx/reference/executables.md": 1,
+  "skill/warmx/reference/warmx-inp-parameters.md": 3
+ },
+ "site_strings": {
+  "doc/source/theory/amr.rst": 1,
+  "skill/examples/IonoQuiet/README.md": 2,
+  "src/amr/hierarchy/amr_driver.f": 1,
+  "src/amr/hierarchy/amr_regen.f": 1,
+  "src/amr/hierarchy/amr_state.f": 1
+ },
+ "tracker_status": {},
+ "doc_map": []
+}

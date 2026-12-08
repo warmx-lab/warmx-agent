@@ -1,0 +1,459 @@
+{
+ "_generated": "by stages/case-setup/scripts/build_schema.py from output_registry.f -- do not hand-edit; regenerate with build_schema.py",
+ "_semantics": {
+  "kind": "state = copied from the state arrays; pointwise = derived algebraically (recomputable in post from stored state); gradient = needs the full in-solver stencil (unrecoverable from a stored slice)",
+  "deviation": "prime = label gains ' when a deviation mode is active; prime_and_bar = additionally scaled by its background when |i_scale| = 1"
+ },
+ "fields": [
+  {
+   "code": 1,
+   "name": "u",
+   "units": "m/s",
+   "kind": "state",
+   "u_index": 1,
+   "availability": "neutral",
+   "deviation": "prime"
+  },
+  {
+   "code": 2,
+   "name": "v",
+   "units": "m/s",
+   "kind": "state",
+   "u_index": 2,
+   "availability": "neutral",
+   "deviation": "prime"
+  },
+  {
+   "code": 3,
+   "name": "w",
+   "units": "m/s",
+   "kind": "state",
+   "u_index": 3,
+   "availability": "neutral",
+   "deviation": "prime"
+  },
+  {
+   "code": 4,
+   "name": "rho",
+   "units": "kg/m^3",
+   "kind": "state",
+   "u_index": 5,
+   "availability": "neutral",
+   "deviation": "prime_and_bar"
+  },
+  {
+   "code": 5,
+   "name": "p",
+   "units": "Pa",
+   "kind": "state",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "prime_and_bar"
+  },
+  {
+   "code": 6,
+   "name": "T",
+   "units": "K",
+   "kind": "state",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "prime_and_bar"
+  },
+  {
+   "code": 7,
+   "name": "theta",
+   "units": "K",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "prime_and_bar"
+  },
+  {
+   "code": 8,
+   "name": "omega",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 9,
+   "name": "vort_mag",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 10,
+   "name": "L2_viz",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 11,
+   "name": "Lambda2",
+   "units": "1/s^2",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 12,
+   "name": "omega_x",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 13,
+   "name": "omega_y",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 14,
+   "name": "omega_z",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 15,
+   "name": "divergence",
+   "units": "1/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 16,
+   "name": "stab_indx",
+   "units": "-",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 17,
+   "name": "N_sq",
+   "units": "1/s^2",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 18,
+   "name": "Ri",
+   "units": "-",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 19,
+   "name": "KE",
+   "units": "J/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 21,
+   "name": "ne",
+   "units": "1/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 22,
+   "name": "Te",
+   "units": "K",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 23,
+   "name": "Ti",
+   "units": "K",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 24,
+   "name": "vi_x",
+   "units": "m/s",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 25,
+   "name": "vi_z",
+   "units": "m/s",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 26,
+   "name": "Phi",
+   "units": "V",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 27,
+   "name": "sigP",
+   "units": "S/m",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 28,
+   "name": "sigH",
+   "units": "S/m",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 29,
+   "name": "vi_y",
+   "units": "m/s",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 31,
+   "name": "eddy_viscosity",
+   "units": "-",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "les",
+   "deviation": "none"
+  },
+  {
+   "code": 32,
+   "name": "eddy_diffusivity",
+   "units": "-",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "les",
+   "deviation": "none"
+  },
+  {
+   "code": 33,
+   "name": "turbulent_ke",
+   "units": "m^2/s^2",
+   "kind": "state",
+   "u_index": 0,
+   "availability": "les",
+   "deviation": "none"
+  },
+  {
+   "code": 34,
+   "name": "T_diss_rate",
+   "units": "W K/m^3",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 35,
+   "name": "KE_diss_rate",
+   "units": "W/m^3",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 36,
+   "name": "T_bak",
+   "units": "K",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 37,
+   "name": "rho_bak",
+   "units": "kg/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 38,
+   "name": "p_bak",
+   "units": "Pa",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 39,
+   "name": "u_bak",
+   "units": "m/s",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 40,
+   "name": "v_bak",
+   "units": "m/s",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "neutral",
+   "deviation": "none"
+  },
+  {
+   "code": 44,
+   "name": "E_x",
+   "units": "V/m",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 45,
+   "name": "E_y",
+   "units": "V/m",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 46,
+   "name": "E_z",
+   "units": "V/m",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 47,
+   "name": "vExB_x",
+   "units": "m/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 48,
+   "name": "vExB_y",
+   "units": "m/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 49,
+   "name": "vExB_z",
+   "units": "m/s",
+   "kind": "gradient",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 50,
+   "name": "fapp_x",
+   "units": "N/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 51,
+   "name": "fapp_y",
+   "units": "N/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 52,
+   "name": "fapp_z",
+   "units": "N/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 53,
+   "name": "qapp",
+   "units": "W/m^3",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "ionosphere",
+   "deviation": "none"
+  },
+  {
+   "code": 91,
+   "name": "level",
+   "units": "-",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "mesh_metadata",
+   "deviation": "none"
+  },
+  {
+   "code": 92,
+   "name": "block_id",
+   "units": "-",
+   "kind": "pointwise",
+   "u_index": 0,
+   "availability": "mesh_metadata",
+   "deviation": "none"
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+# WARM-X assimilation — source registry (machine-readable).
+# Read by the planner (altitude-layered stack) and the field-union logic.
+# Adapter types: api-download (server-side subset), open-download (whole file),
+#   manual (user stages files), run-model (computed locally).
+# `fields` = which of u,v,t,p the source provides. `warmx_name` = the lowercase
+#   token used as the convert SOURCE and the merge dat_names entry.
+# Evidence tags from the Stage-1 audit: registry facts are [C2] (docs/web);
+#   adapters marked validated are [C1] (a real local run produced output).
+
+schema_version: 1
+
+defaults:
+  # Blend geometry (issue #207).  A seam ramp spans z_blend +- dz_blend, and
+  # merge_wind evaluates the LOWER source up to z_blend+dz_blend and the UPPER
+  # source down to z_blend-dz_blend, so both sides must hold real data across
+  # the whole ramp.  blend_dz_km is a FLOOR, not a recommendation: the width
+  # that keeps the transition-attributable shear at blend_shear_target is
+  # 1.25*|dUh|/target (the S=2.5 weight has peak slope 1.25/dz), sized on the
+  # HORIZONTAL disagreement vector hypot(|dU|,|dV|) -- the quantity the target
+  # and the seam-shear verdict are both stated on -- and the ramp is also held
+  # to at least the coarser source's local node spacing at the seam.
+  # planner.py's clamp_blends() enforces both floors under --blend-policy auto
+  # (issue #363), and refuses a width the admissible window cannot grow to
+  # unless --accept-seam-shortfall is given.
+  blend_dz_km: 5            # FLOOR half-width of a blend band [km]
+  blend_margin_km: 2        # clearance kept inside a source's measured data
+                            # span at BOTH ends of a ramp window (issue #363)
+  blend_shear_target: 3     # target seam shear [m/s/km] for an auto half-width
+  era_top_km: 40            # ERA5 pressure-level winds trusted to ~40 km
+  merra_top_km: 76          # MERRA-2 model-level column reaches ~76 km
+  # JAWARA hand-off altitude.  Was 140 km -- exactly the declared jawara
+  # ceiling -- so every default-composition plan evaluated JAWARA to
+  # 140+blend_dz_km = 145 km, above its own declared top and, on the measured
+  # 2023-01 product, above the real per-frame data top of 33 of 72 frames
+  # (worst frame 139.63 km).  At 125 km the default ramp top is 130 km, which
+  # sits inside every measured frame with ~10 km of margin.  This re-baselines
+  # FUTURE default-composition products only; an archived product regenerates
+  # from its own recorded merge_wind.inp.
+  jawara_top_km: 125
+  meteor_bot_km: 80         # CONDOR meteor radar trusted core lower edge
+  meteor_top_km: 100        # CONDOR meteor radar trusted core upper edge
+  upper_pair: [hwm, msis]   # field-union pair for the empirical upper layer
+  meteor_pair: [condor, msis]  # field-union pair for the MLT meteor layer (U/V + T)
+  jt_jawara_top_km: 70      # default-meteor-jt: ERA->JAWARA->CONDOR boundary
+  jt_meteor_top_km: 110     # default-meteor-jt: CONDOR(+JAWARA T) top = CONDOR ceiling
+
+sources:
+
+  era:
+    display_name: ERA5 (ECMWF reanalysis)
+    warmx_name: era
+    altitude_km: [0, 48]          # pressure levels 1000..1 hPa; model levels ~80
+    fields: [u, v, t]             # p is the vertical coord; pressure via hydrostat
+    spatial_res: 0.25 deg
+    temporal_res: hourly
+    adapter: api-download
+    server_subset: yes
+    access: cdsapi reanalysis-era5-pressure-levels (~/.cdsapirc)
+    adapter_script: era5_download.py
+    file_pattern: "era.{yyyy}{mm}_{d0}-{d1}.nc"
+    availability: "1940-present"
+    validated: C1
+    notes: >
+      Best low-altitude winds, especially over high terrain (mountain waves).
+      Stops ~40 km (pressure levels); use reanalysis-era5-complete model levels
+      for ~80 km. Downloaded into the case directory.
+
+  jawara:
+    display_name: JAWARA (JAGUAR-DAS whole-atmosphere reanalysis)
+    warmx_name: jawara
+    altitude_km: [0, 140]   # WARM-X/user spec; some JAWARA docs cite ~110 km top
+    fields: [u, v, t]
+    spatial_res: ~2.8 deg
+    temporal_res: hourly
+    adapter: open-download   # login + whole-file per month; subset locally
+    server_subset: no
+    access: NIPR portal https://jawara.nipr.ac.jp ; month pages /download/YYYY/M/
+      list direct files /api/jawara/p/stream{X}/{YYYYMM}/asm/{VAR}{YYMM}.nc;
+      login (userid/password) required; scripted by jawara_download.py.
+    adapter_script: jawara_download.py
+    file_pattern: "asm/{VAR}{yy}{mm}.nc  (VAR in U,V,T,Z)"
+    availability: "2004-09..2026-03 (ongoing)"
+    validated: C2
+    notes: >
+      Recommended upper-altitude source (surface->~110-140 km, winds+T).
+      Coverage now extends to Mar 2026 (NOT ending 2023-12). Pressure-level
+      ('p') product; per-variable monthly NetCDF (U,V,T,Z). No server-side
+      subset -> jawara_download.py fetches whole monthly files then subsets to
+      bbox. Needs a JAWARA account login.
+
+  jawara_t:
+    display_name: JAWARA temperature-only (MLT T partner for CONDOR)
+    warmx_name: jawara_t
+    altitude_km: [0, 140]
+    fields: [t]                  # T only; derived from the JAWARA download (drop
+                                 # u,v) AND regridded onto CONDOR's grid to union
+    spatial_res: ~2.8 deg
+    temporal_res: hourly
+    adapter: manual              # not downloaded directly; the builder derives a
+                                 # T-only NetCDF from the jawara layer's file
+    server_subset: no
+    access: derived from the jawara source file (no separate download)
+    adapter_script: null
+    file_pattern: "jawaraT.{layer}.nc"
+    availability: "2004-09..2026-03 (ongoing)"
+    validated: C2
+    pair_with: condor            # CONDOR gives U/V, this gives T over the MLT band
+    notes: >
+      Field-union partner so the meteor (MLT) layer can use CONDOR winds with
+      JAWARA temperature instead of MSIS T. The builder writes jawaraT.<layer>.nc
+      by dropping u,v from the already-downloaded jawara.*.nc and INTERPOLATING T
+      onto CONDOR's exact (time, height) grid (T over JAWARA's per-time z, first
+      converted from its GEOPOTENTIAL datum to the geometric one CONDOR's heights
+      use -- issue #263 -- then onto CONDOR's times) -- the same pre-align
+      step used for MSIS on CONDOR's grid. xr.merge needs one shared vertical+time
+      grid, so leaving T on JAWARA's pressure levels would give two vertical dims
+      and break convert. Then combined with CONDOR at CONVERT (combine=True).
+
+  merra:
+    display_name: MERRA-2 (NASA GMAO reanalysis)
+    warmx_name: merra
+    altitude_km: [0, 80]
+    fields: [u, v, t]
+    spatial_res: 0.625x0.5 deg
+    temporal_res: 3-hourly
+    adapter: api-download
+    server_subset: yes
+    access: GES DISC OPeNDAP server-side subset (Earthdata login + GESDISC app auth)
+    adapter_script: merra2_download.py
+    file_pattern: "MERRA2_400.inst3_3d_asm_Nv.{yyyy}{mm}{dd}.nc4"
+    availability: "1980-present"
+    validated: C2
+    notes: >
+      Model-level (Nv) gives whole column to ~0.01 hPa (~80 km); vars U,V,T,H
+      (H = mid-layer geopotential height -> convert h_vary). Real 2024 data:
+      a viable 0-80 km source to partly fill the JAWARA gap for 2024 events.
+
+  condor:
+    display_name: CONDOR (Chilean Observation Network De Meteor Radars)
+    warmx_name: condor
+    altitude_km: [70, 110]        # MLT meteor winds, 2 km gates
+    fields: [u, v]                # horizontal winds only; pair with MSIS for T
+    spatial_res: station (single column)
+    temporal_res: hourly
+    adapter: open-download         # Zenodo tar.gz per station-year; read .mat locally
+    server_subset: no
+    access: Zenodo record 18166382 (CC-BY-4.0), no auth; CONDOR_{STN}_vel_{YEAR}.tar.gz
+    adapter_script: condor_download.py
+    file_pattern: "condor.{STN}.{d0}-{d1}.nc  (STN in ALO,LCO,SCO)"
+    availability: "2019-2025 (ALO/SCO from 2019; LCO from 2020)"
+    validated: C1
+    pair_with: msis      # field-union: CONDOR gives U/V, paired with MSIS for T
+    stations:            # lat, lon (deg), alt (m) -- Stober et al. 2021
+      ALO: {lat: -30.25, lon: -70.74, alt_m: 2520}   # Andes Lidar Obs (central TX/RX)
+      LCO: {lat: -29.02, lon: -70.69, alt_m: 2339}   # Las Campanas Obs
+      SCO: {lat: -31.20, lon: -71.00, alt_m: 1140}   # Southern Cross Obs
+    notes: >
+      Single-column MLT winds (U,V) 70-110 km, hourly, from one station. Best
+      80-100 km (meteor counts peak); gappy at 70/110 km and dawn/dusk, so the
+      adapter gap-fills to a complete [time,z] profile. The natural driver of the
+      2D [Z,t] background form. U/V only -> combine with MSIS T at CONVERT
+      (combine=True), exactly like HWM14. Sits inside the Andes case region.
+
+  hwm:
+    display_name: HWM14 (Horizontal Wind Model 2014)
+    warmx_name: hwm
+    altitude_km: [0, 500]
+    fields: [u, v]
+    spatial_res: model (any grid)
+    temporal_res: any (doy/UT/ap driven)
+    adapter: run-model
+    server_subset: na
+    access: pyhwm2014 (run locally); data files in scratch/hwm14_data
+    adapter_script: hwm_run.py
+    file_pattern: "HWM14.{yyyy}{doy}.nc"
+    availability: any date
+    validated: C1
+    pair_with: msis      # field-union: HWM gives U/V, must be paired with MSIS for T
+    notes: >
+      Empirical winds only (U,V). Run-model. Combine with MSIS at CONVERT
+      (combine=True) so one source carries u,v,t over the same altitudes.
+
+  msis:
+    display_name: NRLMSIS2.0
+    warmx_name: msis
+    altitude_km: [0, 1000]
+    fields: [t]
+    spatial_res: model (any grid)
+    temporal_res: any (doy/UT/f107/ap driven)
+    adapter: run-model
+    server_subset: na
+    access: pymsis (run locally)
+    adapter_script: msis_run.py
+    file_pattern: "NRLMSIS2.0.3D.{yyyy}{doy}.nc"
+    availability: any date
+    validated: C1
+    pair_with: hwm
+    notes: Empirical temperature (and densities). Run-model. Pair with HWM.

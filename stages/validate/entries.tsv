@@ -1,0 +1,92 @@
+# Every file of the validate stage outside tests/ and assets/, one row each by its path (never
+# a pattern), with its kind, the file that consumes it and the recurring task it serves.  The
+# consumer names the file's base name unless the kind is doc or data.  check_skillset.py
+# refuses an unlisted file, a pattern row and a consumer that does not name its file.
+path	kind	consumer	task
+skill/stages/validate/SKILL.md	doc	skill/stages/develop/SKILL.md	certify a solver change: the core set, moved results, the extended reading
+skill/stages/validate/entries.tsv	data	skill/warmx/scripts/check_skillset.py	the admission list of this stage: every file with its consumer and recurring task
+skill/stages/validate/reference/adjudication.md	doc	skill/stages/validate/SKILL.md	classify a gate difference and check a merged head
+skill/stages/validate/amr_battery/README.md	doc	skill/stages/validate/SKILL.md	run and read the AMR battery; register bounds; the words that name moved rows
+skill/stages/validate/amr_battery/battery.tsv	manifest	skill/stages/validate/amr_battery/run_battery.sh	the rows of the AMR battery
+skill/stages/validate/amr_battery/run_battery.sh	runner	skill/stages/validate/SKILL.md	run the AMR battery on a compute node (OLD against NEW, dry run on a login node)
+skill/stages/validate/amr_battery/core.list	data	skill/stages/validate/SKILL.md	the AMR rows every solver landing runs
+skill/stages/validate/amr_battery/extended.list	data	skill/stages/validate/SKILL.md	the further AMR rows of the extended reading
+skill/stages/validate/amr_battery/battery_lib.sh	library	skill/stages/validate/amr_battery/run_battery.sh	the staging, launch and gate functions of the AMR battery runner
+skill/stages/validate/amr_battery/manifest_reader.py	library	skill/stages/validate/amr_battery/run_battery.sh	read the rows, records and effective decks of the two manifests for the tests and lints, and digest the skill tree of the OLD arms
+skill/stages/validate/amr_battery/gen_ovmix_wind.py	tool	skill/stages/validate/amr_battery/battery.tsv	generate the background column of the overturning-closure rows
+skill/stages/validate/amr_battery/carve_ema_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the controller average of a leg carved from a plain frame
+skill/stages/validate/amr_battery/filt_convert_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	convert_filt on two arms of one deck
+skill/stages/validate/amr_battery/ion_eband_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the E-region departure of a refined ion plasma from its unrefined forest
+skill/stages/validate/amr_battery/order_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the observed order of a boundary closure on a nested vertical triple
+skill/stages/validate/amr_battery/ion_twin_compare.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the ion words of two runs through the container reader
+skill/stages/validate/amr_battery/ion_twocell_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the two-cell z component of the forest ion plasma per leaf
+skill/stages/validate/amr_battery/ion_xb_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the cross-grid budget identity of the lattice ion plasma
+skill/stages/validate/amr_battery/neutral_first_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the neutral first frame of a forest against its uniform twin
+skill/stages/validate/amr_battery/neutral_twin_words.py	reader	skill/stages/validate/amr_battery/run_battery.sh	refined leaves against the uniform-fine twin, word for word
+skill/stages/validate/amr_battery/pair_distance.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the distance of the two arms of a layout pair at tolerance
+skill/stages/validate/amr_battery/plane_identity_compare.py	reader	skill/stages/validate/verify_battery/run_verify.sh	forest closure planes at a zone interface against the zone engine
+skill/stages/validate/amr_battery/start_ring_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the x ghost columns of a first frame against their periodic image
+skill/stages/validate/amr_battery/static_map.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the leaf maps of the static leaf-map instrument
+skill/stages/validate/amr_battery/tree_identity_compare.py	reader	skill/stages/validate/verify_battery/run_verify.sh	the forest z-line tree matrix against the zone engine
+skill/stages/validate/amr_battery/twin_compare.py	reader	skill/stages/validate/amr_battery/run_battery.sh	field identity of two runs on their plane products
+skill/stages/validate/amr_battery/twin_distance.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the distance of a level-0 twin, frame by frame
+skill/stages/validate/amr_battery/v2s_check.py	reader	skill/stages/validate/amr_battery/run_battery.sh	the offline render of a forest frame against the online slice
+skill/stages/validate/amr_battery/zone_restrict.py	library	skill/stages/validate/amr_battery/zone_twin_compare.py	the restriction of forest cells onto a zone raster
+skill/stages/validate/amr_battery/zone_twin_compare.py	reader	skill/stages/validate/amr_battery/run_battery.sh	a zoned forest against the zone engine within a registered bound
+skill/stages/validate/amr_battery/zone_twin_words.py	reader	skill/stages/validate/amr_battery/run_battery.sh	a zoned forest against the zone engine, word for word per zone
+skill/stages/validate/amr_battery/zone_words.py	reader	skill/stages/validate/amr_battery/run_battery.sh	a zone added by a restart against the same zone of a fresh start
+skill/stages/validate/verify_battery/README.md	doc	skill/stages/validate/SKILL.md	run and read the verify battery
+skill/stages/validate/verify_battery/verify.tsv	manifest	skill/stages/validate/verify_battery/run_verify.sh	the rows of the verify battery
+skill/stages/validate/verify_battery/run_verify.sh	runner	skill/stages/validate/SKILL.md	run the verify programs row by row on a compute node
+skill/stages/validate/verify_battery/core.list	data	skill/stages/validate/SKILL.md	the verify rows every solver landing runs
+skill/stages/validate/verify_battery/extended.list	data	skill/stages/validate/SKILL.md	the further verify rows of the extended reading
+skill/stages/validate/scripts/gate_common.sh	library	skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	the shared preamble of a hand-written gate task: launch, compare, fatal read
+skill/stages/validate/scripts/fn_identity.py	tool	skill/stages/validate/SKILL.md	arm provenance and static function identity of two programs
+skill/stages/validate/scripts/imex_stage_model.py	tool	doc/source/theory/imex_dycore.rst	re-derive the stability model of the per-stage IMEX arrangement
+skill/stages/validate/scripts/interface_order.py	tool	doc/source/theory/imex_dycore.rst	the interface convergence order over a mesh family
+skill/stages/validate/scripts/scrub_interface_pencil.py	tool	doc/source/theory/grid_scale_filters.rst	read the scrub's spectral radius, row sums and heat at a zone interface before a change there
+skill/stages/validate/scripts/iono_golden/.gitignore	data	skill/stages/validate/scripts/iono_golden/README.md	keep the harness build directories out of git
+skill/stages/validate/scripts/iono_golden/README.md	doc	src/ionosphere/plasma/ionospheric_dynamics.f	the extraction record, precision contract and porting notes of the GEMINI golden harness
+skill/stages/validate/scripts/iono_golden/build.sh	tool	skill/stages/validate/scripts/iono_golden/README.md	regenerate the golden values from the committed GEMINI kernels at -O0 and -O2
+skill/stages/validate/scripts/iono_golden/build_column.sh	oracle	skill/stages/validate/verify_battery/run_verify.sh	build and run the GEMINI column harness of the certificate GEM-col
+skill/stages/validate/scripts/iono_golden/compare_golden.py	reader	skill/stages/validate/scripts/iono_golden/build_column.sh	compare two golden outputs, or print the GEM-col column table
+skill/stages/validate/scripts/iono_golden/collisions.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI collision and conductivity kernels
+skill/stages/validate/scripts/iono_golden/gem_column_kernels.f90	oracle	skill/stages/validate/scripts/iono_golden/build_column.sh	the GEMINI x1 transport, conduction and momentum kernels of GEM-col
+skill/stages/validate/scripts/iono_golden/gem_lapack95.f90	oracle	skill/stages/validate/scripts/iono_golden/build_column.sh	the LAPACK95 banded-solve interface of the column harness
+skill/stages/validate/scripts/iono_golden/gemini3d_config.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI configuration flags the kernels read
+skill/stages/validate/scripts/iono_golden/golden_column.f90	oracle	skill/stages/validate/scripts/iono_golden/build_column.sh	the column harness: the dump reader and the GEMINI kernels on it
+skill/stages/validate/scripts/iono_golden/golden_driver.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the point harness: the reference states and the golden writers
+skill/stages/validate/scripts/iono_golden/golden_kernels.dat	oracle	src/verify/iono_verify.f	the golden values of the collision, conduction and source kernels
+skill/stages/validate/scripts/iono_golden/golden_photo.dat	oracle	src/verify/iono_verify.f	the golden photoionization columns
+skill/stages/validate/scripts/iono_golden/golden_solflux.dat	oracle	src/verify/iono_verify.f	the golden EUVAC solar fluxes
+skill/stages/validate/scripts/iono_golden/golden_states.dat	oracle	src/verify/iono_verify.f	the reference states of the golden values
+skill/stages/validate/scripts/iono_golden/golden_sza.dat	oracle	src/verify/iono_verify.f	the golden solar zenith angles and days of year
+skill/stages/validate/scripts/iono_golden/ionization_kernels.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI photoionization and electron-heating kernels
+skill/stages/validate/scripts/iono_golden/phys_consts.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI physical constants
+skill/stages/validate/scripts/iono_golden/solflux_kernels.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI EUVAC solar-flux kernel
+skill/stages/validate/scripts/iono_golden/sources_kernels.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI continuity and energy source kernels
+skill/stages/validate/scripts/iono_golden/timeutils_kernels.f90	oracle	skill/stages/validate/scripts/iono_golden/build.sh	the GEMINI day-of-year and solar-zenith-angle kernels
+skill/stages/validate/scripts/readings/extended_reading.sh	runner	skill/stages/validate/SKILL.md	the worker-queue task body of the extended reading of a folded solver landing (four lists in lanes, physics gates, debug and pattern-filled passes, short restart, cost reading)
+skill/stages/validate/scripts/readings/lane_plan.py	tool	skill/stages/validate/scripts/readings/extended_reading.sh	form the lanes of the extended reading from the four row lists, and check a plan against them before a body runs it
+skill/stages/validate/scripts/readings/reading_task.sh	tool	skill/stages/validate/SKILL.md	write a reading body and its frozen settings into a self-contained worker task file
+skill/stages/validate/scripts/readings/short_restart.sh	runner	skill/stages/validate/SKILL.md	the short restart of the maintained decks on a compute node, with one result line
+skill/stages/validate/scripts/readings/solver_tier.sh	runner	skill/stages/validate/SKILL.md	the solver tier of a candidate as a worker task body (READ_CHECK=1 plans it on a login node)
+skill/stages/validate/scripts/reflect_gate/README.md	doc	skill/stages/validate/SKILL.md	certify an open lateral boundary
+skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	gate	skill/stages/validate/scripts/reflect_gate/README.md	run the reflection twin arms
+skill/stages/validate/scripts/reflect_gate/reflect_diff.py	gate	skill/stages/validate/scripts/reflect_gate/README.md	decide the reflection gate from a twin pair
+skill/stages/validate/scripts/reflect_gate/vehicle/background.iono	data	skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	the reference vehicle's background ion state
+skill/stages/validate/scripts/reflect_gate/vehicle/background.neutral	data	skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	the reference vehicle's background column (temperature, wind and composition)
+skill/stages/validate/scripts/reflect_gate/vehicle/grid.inp	data	skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	the reference vehicle's mesh input
+skill/stages/validate/scripts/reflect_gate/vehicle/warmx.inp	data	skill/stages/validate/scripts/reflect_gate/twin_reflect.sh	the reference vehicle's deck
+skill/stages/validate/scripts/striping_gate/README.md	doc	skill/stages/validate/SKILL.md	certify a zone interface against grid-scale striping
+skill/stages/validate/scripts/striping_gate/stripe_gate.sh	gate	skill/stages/validate/scripts/striping_gate/README.md	run the striping metric on a run directory
+skill/stages/validate/scripts/striping_gate/stripe_a2.py	gate	skill/stages/validate/scripts/striping_gate/README.md	the two-cell striping metric (also imported by the report)
+skill/stages/validate/scripts/seam_gate/README.md	doc	skill/stages/validate/SKILL.md	certify the zone-interface carry and the mass closure
+skill/stages/validate/scripts/seam_gate/seam_gate.sh	gate	skill/stages/validate/scripts/seam_gate/README.md	run the zone-interface carry gate
+skill/stages/validate/scripts/seam_gate/seam_close.py	gate	skill/stages/validate/scripts/seam_gate/README.md	decide carry and closure from a history row
+skill/stages/validate/scripts/ridge_gate/README.md	doc	skill/stages/validate/SKILL.md	certify a terrain-forced wave against linear theory
+skill/stages/validate/scripts/ridge_gate/ridge_gate.sh	gate	skill/stages/validate/scripts/ridge_gate/README.md	run the two ridge arms and read them
+skill/stages/validate/scripts/ridge_gate/ridge_ref.py	gate	skill/stages/validate/scripts/ridge_gate/README.md	decide the ridge gate from the two arms against the linear references
+skill/stages/validate/scripts/ridge_gate/vehicle/warmx.inp	data	skill/stages/validate/scripts/ridge_gate/ridge_gate.sh	the ridge vehicle's deck
+skill/stages/validate/scripts/ridge_gate/vehicle/h1/grid.inp	data	skill/stages/validate/scripts/ridge_gate/ridge_gate.sh	the ridge vehicle's mesh input at 56 m
+skill/stages/validate/scripts/ridge_gate/vehicle/h2/grid.inp	data	skill/stages/validate/scripts/ridge_gate/ridge_gate.sh	the ridge vehicle's mesh input at 28 m
