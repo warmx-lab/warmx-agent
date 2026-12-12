@@ -2,9 +2,15 @@
 
 <p align="center"><strong>Agent-assisted atmospheric-wave simulation and solver development</strong></p>
 
+<p align="center">
+  <img src="assets/WARM-X-Agent.jpeg" width="95%" alt="Workflow diagram for the WARM-X Skill System">
+  <br>
+  <em>Figure 1. The WARM-X workflow from a research request through case setup, execution, and verification.</em>
+</p>
+
 The WARM-X Skill System gives Claude Code and Codex the procedures, command-line tools, technical references, and example cases they need to work with WARM-X. Start with a plain-language request and work through case specification, approval, HPC execution, and verification. For solver changes, follow a verification workflow that leads to a reviewed commit.
 
-Researchers choose the physics and approve gated stages. Scripts record where physical values came from and check artifacts such as the mesh and input deck before a run launches. Repository rules and agent entry points are documented in [AGENTS.md](../AGENTS.md).
+Researchers choose the physics and approve gated stages. Scripts record where physical values came from and check artifacts such as the mesh and input deck before a run launches. 
 
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
@@ -14,12 +20,6 @@ Researchers choose the physics and approve gated stages. Scripts record where ph
   <a href="#configuration">Configuration</a> ·
   <a href="#extending-and-maintaining">Extending and maintaining</a> ·
   <a href="#where-to-look">Where to look</a>
-</p>
-
-<p align="center">
-  <img src="assets/WARM-X-Agent.jpeg" width="95%" alt="Workflow diagram for the WARM-X Skill System">
-  <br>
-  <em>Figure 1. The WARM-X workflow from a research request through case setup, execution, and verification.</em>
 </p>
 
 <p align="center">
@@ -300,7 +300,6 @@ Keep the skill system concise and current.
 
 | For | Read |
 |---|---|
-| The home of any topic | [knowledge-map.md](warmx/reference/knowledge-map.md) |
 | The case model and the routing of a request | [warmx](warmx/SKILL.md#routing-categories) |
 | The approval protocol in full | [stage-gate.md](warmx/reference/stage-gate.md) |
 | The case specification | [case-spec.md](stages/case-setup/reference/case-spec.md) |
