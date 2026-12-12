@@ -77,10 +77,6 @@ bash skill/stages/build/scripts/detect_env.sh      # read-only: reports the comp
 
 Run the commands in this section from the repository root. WARM-X requires a Fortran compiler with MPI. Follow the [build procedure](stages/build/SKILL.md) to compile it. For a new HPC site, copy and fill out the site template in [Configuration](#configuration).
 
-Deck and run checkers require Python 3.6 or later. Analysis tools also require NumPy. The `checks.sh` script runs the structural checks and test suites with Python 3.9 or later. [Prerequisites](../doc/source/user/prerequisites.rst)
-
-- **Claude Code.** Open the repository root and accept the workspace trust dialog to activate the project hook. Skills appear as `warmx-<name>`. Use `warmx-case` to start a simulation.
-- **Codex and other agents.** Open the repository root and follow `AGENTS.md`, which names the first file to read. The written rules govern these sessions without the Claude Code hook.
 
 ### 2. Ask
 

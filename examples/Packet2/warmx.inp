@@ -1,0 +1,81 @@
+# ==========================================================================
+# warmx.inp -- Packet2: a 2-D gravity-wave PACKET localized in both x and z,
+#   propagating upward through an isothermal 300 K column in a uniform
+#   17.96 m/s wind, stated by background.neutral beside this deck
+#   (a column: static u v T, constant gamma and R, uniform gravity
+#   9.81 m/s2).  The canonical idealized benchmark of the example
+#   library (ic_packet x column) and the case the end-to-end
+#   walkthrough is built on: small amplitude, self-contained.
+#   800 x 1 x 384 Cartesian cells over xL = 2.0e5 m, z = 0 .. 9.6e4 m
+#   (grid.inp in this directory); periodic x, no-stress floor,
+#   characteristic top, x1/x2/z1/z2 sponges, and the cleanse off
+#   (i_cleanse 0; the full-field 2-delta-z scrub of issue #903 is armed).
+#   Run:  ./grid_generation  then  mpirun -np <N dividing Nz=384> ./warmx
+# --------------------------------------------------------------------------
+# keyword in column 1, value in column 2; "#" comment at column 1 only;
+# NO blank lines (a blank line ends the deck). Parameters grouped by function.
+# Inside each family the case records come first, then the records under
+#   "# expert controls:" (numerical, solver and stability controls with a
+#   defensible default), then those under "# internal controls (override
+#   only):" (implementation choices, calibrated coefficients, instruments).
+# "[REQ]" marks a record this deck's own flag values make required.
+# ==========================================================================
+# --- GRID & GEOMETRY ---
+Nx               800            # [REQ] Number of points in x
+Ny               1              # [REQ] Number of points in y
+Nz               384            # [REQ] Number of points in z
+i_grid           1              # [REQ] 1-Cartesian, 2-terrain-following
+z0               0.00000E+00    # [REQ] Reference altitude
+# --- TIME STEPPING ---
+n_steps          5000           # Number of time steps
+i_cfl            1              # 0-fixed dt, 1-fixed cfl
+dt0              0.14500        # Fixed time step (used when i_cfl = 0)
+# expert controls:
+cfl0             0.90000        # Fixed CFL (used when i_cfl = 1)
+nrk_max          3              # Time stepping scheme flag: 1-Euler, 2-RK2, 3-RK3
+# --- OUTPUT CADENCE (n_skip_* steps XOR t_skip_* time) ---
+n_skip_h         100            # Skip factor for history output
+n_skip_v         5000           # Skip factor for volumes output
+# --- REFERENCE THERMODYNAMICS & BACKGROUND SOURCE ---
+vis              1.57000E-05    # Viscosity
+Pr               1.00000        # [REQ] Prandtl number
+# --- INITIAL CONDITION / GRAVITY-WAVE PACKET ---
+i_wave_source    1              # gravity-wave packet (x and z widths below)
+lambda_x         2.00000E+04    # Characteristic length for initial condition
+lambda_z         6.666666666666667E+03 # z wavelength (lambda_x/3): omega is derived against the file wind
+amplitude        1.00000E-01    # [REQ] Amplitude for initial condition
+packet_cent_z    4.00000E+04    # Altitude for initial packet center
+packet_width_x   3.00000E+04    # Initial packet width in x
+packet_width_z   1.00000E+04    # Initial packet width in z
+# --- BOUNDARY CONDITIONS (all 12 REQUIRED; velocity iubc_*, temperature itbc_*) ---
+iubc_x1          5              # [REQ] Upstream      vel.  bc: 5 = periodic x
+iubc_x2          5              # [REQ] Downstream    vel.  bc: 5 = periodic x
+iubc_y1          5              # [REQ] Right lateral vel.  bc: 5 = periodic y (degenerate at Ny=1)
+iubc_y2          5              # [REQ] Left lateral  vel.  bc: 5 = periodic y (degenerate at Ny=1)
+iubc_z1          0              # [REQ] Lower         vel.  bc: 0 = no-stress floor
+iubc_z2          8              # [REQ] Upper         vel.  bc: 8 = characteristic (radiating) top
+itbc_x1          5              # [REQ] Upstream      temp. bc: 5 = periodic x
+itbc_x2          5              # [REQ] Downstream    temp. bc: 5 = periodic x
+itbc_y1          5              # [REQ] Right lateral temp. bc: 5 = periodic y (degenerate at Ny=1)
+itbc_y2          5              # [REQ] Left lateral  temp. bc: 5 = periodic y (degenerate at Ny=1)
+itbc_z1          1              # [REQ] Lower         temp. bc: 1 = isothermal floor
+itbc_z2          8              # [REQ] Upper         temp. bc: 8 = characteristic (radiating) top
+# --- SPONGES (i_sponge digits x1 x2 y1 y2 z1 z2; each enabled face needs w_*/t_*) ---
+i_sponge         110011         # Binary sponge switch x1x2y1y2z1z2 [xyz][12]=[0,1]
+w_spongex1       5.00000E+03    # [REQ] Sponge width at x=x1 boundary
+t_spongex1       1.00000E+00    # [REQ] Sponge time constant at x=x1 boundary
+w_spongex2       5.00000E+03    # [REQ] Sponge width at x=x2 boundary
+t_spongex2       1.00000E+00    # [REQ] Sponge time constant at x=x2 boundary
+w_spongez1       5.00000E+03    # [REQ] Sponge width at z=z1 boundary
+t_spongez1       1.00000E+00    # [REQ] Sponge time constant at z=z1 boundary
+w_spongez2       5.00000E+03    # [REQ] Sponge width at z=z2 boundary
+t_spongez2       1.00000E+00    # [REQ] Sponge time constant at z=z2 boundary
+# --- GRID-SCALE FILTERS ---
+# expert controls:
+i_cleanse        0              # no cleanse (the full-field scrub stays armed)
+# --- SLICE OUTPUT  (XY@alt slc_xy_z, XZ@y slc_xz_y, YZ@x slc_yz_x; slc_field registry codes) ---
+slc_xz_y1        0.0            # XZ slice at y-center (Ny=1: the single 2-D plane)
+n_skip_slc       100            # Slice-frame cadence (steps)
+# --- RESTART & MISC ---
+i_restart        0              # 0-new field, 1-read restart
+nt_restart       1000           # field to restart from (ignored when i_restart 0)

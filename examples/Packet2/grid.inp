@@ -1,0 +1,7 @@
+Nx            800          Number of points in x                                
+Ny            1            Number of points in y                                
+Nz            384          Number of points in z                                
+xL            2.0e+5      Streamwise box size
+yL            2.5e+2      Spanwise box size
+z0            0.0         Altitude for bottom of domain
+z1            9.6e+4      Altitude for top of domain
